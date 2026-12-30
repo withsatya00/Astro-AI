@@ -2,26 +2,65 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext.jsx';
 import SimpleDialog from '../../components/SimpleDialog/SimpleDialog.jsx';
+import Icon from '../../components/ui/Icon.jsx';
+import Button from '../../components/ui/Button.jsx';
+import ZodiacChakra from '../../components/ui/ZodiacChakra.jsx';
+import SectionHeading from '../../components/ui/SectionHeading.jsx';
+import PageHero, { TrustStrip } from '../../components/ui/PageHero.jsx';
+import { useInView } from './MandirUI.jsx';
 import { API, ApiError, call, post, money, dateTime, dateOnly, timeLeft, useNow, useLang, useRequest, statusText } from './mandirApi.js';
 
 // Mandir Seva: Online Vedic Pujas, Daily Temple Chadhava, Temples Directory and My Bookings.
-// Benchmarked against Sri Mandir for authentic devotional clarity and trust.
+// Laid out like the home page: light hero with a faded photo, a floating trust strip, then the content.
 
-const MAIN_TABS = [
-  { id: 'puja', label_hi: '🔱 संकल्प पूजा', label_en: '🔱 Online Puja', path: '/mandir-seva/puja' },
-  { id: 'chadhava', label_hi: '🪔 दैनिक चढ़ावा', label_en: '🪔 Daily Chadhava', path: '/mandir-seva/chadhava' },
-  { id: 'temples', label_hi: '🛕 तीर्थ दर्शन', label_en: '🛕 Holy Temples', path: '/mandir-seva' },
-  { id: 'mine', label_hi: '📜 मेरी सेवा', label_en: '📜 My Bookings', path: '/mandir-seva?tab=mine' },
-];
+const container = 'mx-auto w-full max-w-[1320px] px-4 sm:px-6 lg:px-8';
+const cardCls = 'group relative isolate flex flex-col overflow-hidden rounded-[22px] border border-cream-line bg-white shadow-[0_16px_36px_-28px_rgba(24,62,17,0.55)] transition duration-500 ease-out hover:-translate-y-1.5 hover:border-honey-300 hover:shadow-[0_30px_50px_-24px_rgba(24,62,17,0.42),0_14px_36px_-12px_rgba(214,170,70,0.4)]';
+const FALLBACK_IMG = '/assets/img/temples/mahakaleshwar-ujjain.jpg';
 
 const PUJA_FILTERS = [
-  { id: 'all', label_hi: 'सभी पावन पूजा', label_en: 'All Sacred Pujas' },
-  { id: 'shiva', label_hi: '🔱 देवाधिदेव महादेव', label_en: '🔱 Lord Shiva', keywords: ['shiva', 'mahakal', 'rudra', 'somnath', 'kashi', 'kedarnath'] },
-  { id: 'hanuman', label_hi: '🪔 संकटमोचन श्री हनुमान', label_en: '🪔 Lord Hanuman', keywords: ['hanuman', 'sankat', 'balaji', 'karya siddhi'] },
-  { id: 'shakti', label_hi: '🌺 भगवती माँ दुर्गा', label_en: '🌺 Maa Durga', keywords: ['durga', 'kamakhya', 'vaishno', 'shakti', 'kali'] },
-  { id: 'shani', label_hi: '🪐 कर्मफलदाता शनिदेव', label_en: '🪐 Lord Shani', keywords: ['shani', 'tailabhishek', 'navgrah', 'dosh'] },
-  { id: 'ram', label_hi: '🚩 मर्यादा पुरुषोत्तम श्री राम', label_en: '🚩 Lord Rama', keywords: ['ram', 'ramlala', 'ayodhya'] },
-  { id: 'ganesh', label_hi: '🐘 विघ्नहर्ता श्री गणेश', label_en: '🐘 Lord Ganesha', keywords: ['ganesh', 'ganpati', 'siddhi'] },
+  { id: 'all', label_hi: 'सभी पूजा', label_en: 'All Pujas' },
+  { id: 'shiva', label_hi: 'महादेव', label_en: 'Lord Shiva', keywords: ['shiva', 'mahakal', 'rudra', 'somnath', 'kashi', 'kedarnath'] },
+  { id: 'hanuman', label_hi: 'श्री हनुमान', label_en: 'Lord Hanuman', keywords: ['hanuman', 'sankat', 'balaji', 'karya siddhi'] },
+  { id: 'shakti', label_hi: 'माँ दुर्गा', label_en: 'Maa Durga', keywords: ['durga', 'kamakhya', 'vaishno', 'shakti', 'kali'] },
+  { id: 'shani', label_hi: 'शनिदेव', label_en: 'Lord Shani', keywords: ['shani', 'tailabhishek', 'navgrah', 'dosh'] },
+  { id: 'ram', label_hi: 'श्री राम', label_en: 'Lord Rama', keywords: ['ram', 'ramlala', 'ayodhya'] },
+  { id: 'ganesh', label_hi: 'श्री गणेश', label_en: 'Lord Ganesha', keywords: ['ganesh', 'ganpati', 'siddhi'] },
+];
+
+// Hero copy per tab.
+const HERO = {
+  puja: {
+    image: '/assets/img/puja-banner.webp',
+    kicker: ['वैदिक संकल्प पूजा · तीर्थ पुरोहितों द्वारा', 'Vedic Sankalp Puja · By temple priests'],
+    lead: ['घर बैठे पाएं तीर्थों का', 'Divine blessings from'],
+    highlight: ['दिव्य आशीर्वाद', 'sacred temples'],
+    sub: ['अपने नाम व गोत्र से देश के सुप्रसिद्ध ज्योतिर्लिंगों और शक्तिपीठों में शास्त्रीय विधि-विधान से संकल्प पूजा करवाएं। पूजा का वीडियो प्रमाण एवं प्रसाद आपके द्वार।', 'Perform scriptural pujas in your name and gotra across renowned Jyotirlingas and Shaktipeeths. Receive recorded video proof on WhatsApp and holy prasad at your doorstep.'],
+    search: ['पूजा या मंदिर खोजें...', 'Search puja or temple...'],
+  },
+  chadhava: {
+    image: '/assets/img/mandir-banner.webp',
+    kicker: ['नित्य मंदिर चढ़ावा सेवा', 'Daily temple chadhava'],
+    lead: ['आपके नाम से', 'Offerings in your name at the'],
+    highlight: ['गर्भगृह में अर्पण', 'sacred sanctum'],
+    sub: ['श्री महाकालेश्वर, काशी विश्वनाथ, शनि शिंगणापुर और माँ कामाख्या जैसे पावन धामों में दीप, फूल, भस्म व तेल अर्पित करें और वीडियो दर्शन पाएं।', 'Offer sacred lamps, bilva leaves, bhasma, milk and oil at Mahakaleshwar, Kashi Vishwanath, Shani Shingnapur and Kamakhya. Receive authentic video proof.'],
+    search: ['मंदिर या देवता खोजें...', 'Search temple or deity...'],
+  },
+  temples: {
+    image: '/assets/img/mandir-banner.webp',
+    kicker: ['भारत के पावन तीर्थ एवं देवस्थान', 'Holy temples & pilgrimages of India'],
+    lead: ['ज्योतिर्लिंग एवं', 'Jyotirlingas &'],
+    highlight: ['शक्तिपीठ दर्शन', 'ancient Shaktipeeths'],
+    sub: ['भारत के प्राचीनतम तीर्थस्थलों का इतिहास, आरती समय और विशेष अनुष्ठान सेवा देखें और अपनी मनोकामना पूर्ति हेतु सेवा संकल्प लें।', 'Explore the history, daily aarti schedules and sacred offerings of India’s most revered shrines. Book authentic sevas with full transparency.'],
+    search: ['मंदिर, देवता या शहर खोजें...', 'Search temple, deity or city...'],
+  },
+};
+HERO.mine = HERO.temples;
+
+const TRUST = [
+  ['play', 'प्रमाण वीडियो', 'Video proof', 'नाम-गोत्र संकल्प सहित', 'With name & gotra'],
+  ['temple', 'वैदिक संकल्प', 'Vedic sankalp', 'शास्त्रसम्मत विधि', 'Scriptural vidhi'],
+  ['gift', 'घर पर प्रसाद', 'Prasad delivery', 'गंगाजल व रक्षासूत्र', 'Consecrated kit'],
+  ['wallet', 'वॉलेट सुरक्षा', 'Wallet security', 'सुरक्षित भुगतान', 'Secure payment'],
 ];
 
 const CHADHAVA_PRESETS = [
@@ -155,20 +194,49 @@ const tabFor = (section, params) => {
   return 'temples';
 };
 
-function Notice({ children, action, onAction }) {
+function Notice({ children, action, onAction, icon = 'temple' }) {
   return (
-    <div role="status" className="max-w-xl mx-auto text-center text-sm text-slate-600 bg-white border border-[#DDEBD5] rounded-2xl p-6 shadow-xs">
-      <p className="m-0 leading-relaxed">{children}</p>
-      {action && (
-        <button type="button" onClick={onAction} className="mt-4 px-6 py-2.5 rounded-full bg-[#164B32] text-[#FFFDF5] text-xs font-bold cursor-pointer border-0 shadow-sm hover:opacity-95 transition-all">
-          {action}
-        </button>
-      )}
+    <div role="status" className="mx-auto max-w-xl rounded-[24px] border border-cream-line bg-white p-7 text-center shadow-[0_16px_36px_-30px_rgba(24,62,17,0.55)] sm:p-9">
+      <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-honey-100 text-honey-700 ring-8 ring-honey-50"><Icon name={icon} className="h-6 w-6" strokeWidth={1.8} /></span>
+      <p className="m-0 mt-4 text-[15.5px] leading-relaxed text-stone-600">{children}</p>
+      {action && <Button onClick={onAction} arrow className="mt-5">{action}</Button>}
     </div>
   );
 }
 
-function PujaCard({ e, now, lang }) {
+function Loading({ text }) {
+  return (
+    <div role="status" className="flex flex-col items-center gap-3 py-16 text-[15px] text-stone-500">
+      <ZodiacChakra className="h-12 w-12 text-honey-500 motion-safe:animate-[spin_8s_linear_infinite]" />
+      {text}
+    </div>
+  );
+}
+
+// Card frame shared by the puja, chadhava and temple cards: the whole card opens `to`,
+// it rises into view when scrolled to, and a light sweeps across it on hover.
+function CardShell({ to, state, label, index = 0, children }) {
+  const [ref, shown] = useInView({ threshold: 0.12 });
+  return (
+    <article
+      ref={ref}
+      translate="no"
+      style={{ animationDelay: `${(index % 4) * 90}ms` }}
+      className={`${cardCls} cursor-pointer ${shown ? 'motion-safe:animate-[riseIn_0.75s_cubic-bezier(0.22,1,0.36,1)_backwards]' : 'opacity-0'}`}
+    >
+      <Link to={to} state={state} aria-label={label} className="absolute inset-0 z-10 rounded-[22px] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-leaf-300/60" />
+      <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 -left-[70%] z-[5] w-[45%] -skew-x-[20deg] bg-gradient-to-r from-transparent via-white/30 to-transparent transition-[left] duration-1000 ease-out group-hover:left-[130%]" />
+      {children}
+    </article>
+  );
+}
+
+function Img({ src, alt, className }) {
+  return <img src={src || FALLBACK_IMG} alt={alt} loading="lazy" decoding="async" className={className} onError={(ev) => { ev.currentTarget.onerror = null; ev.currentTarget.src = FALLBACK_IMG; }} />;
+}
+
+function PujaCard({ e, now, lang, index }) {
+  const hi = lang === 'hi';
   const left = timeLeft(e.deadline, now, lang);
   const prices = (e.offerings || []).map((o) => o.price).filter((p) => p > 0);
   const tiers = (e.offerings || []).filter((o) => o.category === 'puja_tier');
@@ -178,75 +246,50 @@ function PujaCard({ e, now, lang }) {
   const benefits = (e.benefits || {})[lang] || (e.benefits || {}).hi || (e.benefits || {}).en || [];
 
   return (
-    <article translate="no" className="rounded-3xl bg-white border border-[#DDEBD5] shadow-md hover:shadow-xl transition-all duration-300 overflow-hidden flex flex-col group">
-      <div className="relative h-48 bg-slate-100 overflow-hidden">
-        <img
-          src={e.image_url || '/assets/img/temples/mahakaleshwar-ujjain.jpg'}
-          alt={e.title}
-          loading="lazy"
-          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-          onError={(ev) => { ev.currentTarget.src = '/assets/img/temples/mahakaleshwar-ujjain.jpg'; }}
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-        <div className="absolute top-3 left-3 flex items-center gap-1.5 flex-wrap">
-          <span className="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#164B32]/90 text-amber-200 border border-amber-300/40 backdrop-blur-xs">
-            {lang === 'hi' ? '🔱 संकल्प पूजा' : '🔱 Sankalp Puja'}
-          </span>
-          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-900/80 text-emerald-100 border border-emerald-400/30 backdrop-blur-xs">
-            {lang === 'hi' ? '📹 WhatsApp वीडियो' : '📹 WhatsApp Video'}
-          </span>
-        </div>
-        <div className="absolute bottom-2.5 left-3 right-3 text-white">
-          <p className="text-[11px] font-bold text-amber-300 m-0 truncate">📍 {e.temple && e.temple.name}</p>
-        </div>
-      </div>
-
-      <div className="p-5 flex flex-col gap-2 flex-1">
-        <h3 className="font-serif text-lg font-bold text-[#183C2B] m-0 line-clamp-1 group-hover:text-[#164B32] transition-colors" translate="no">
-          {e.title}
-        </h3>
-
-        <div className="flex items-center gap-2 text-xs text-slate-600">
-          <span>🗓️</span>
-          <span className="font-medium">{dateTime(e.starts_at)}</span>
-        </div>
-
-        <div className="flex items-center justify-between text-xs py-1 px-2.5 rounded-xl bg-amber-50/80 border border-amber-200/60">
-          <span className="text-amber-900 font-semibold flex items-center gap-1">
-            <span>⏳</span>
-            <span>{closed ? (lang === 'hi' ? 'बुकिंग समाप्त' : 'Booking Closed') : (lang === 'hi' ? 'बुकिंग बंद होने में:' : 'Closes in:')}</span>
-          </span>
-          <span className="font-bold text-[#164B32]">{closed ? (lang === 'hi' ? 'समाप्त' : 'Closed') : left}</span>
-        </div>
-
-        {benefits.length > 0 && (
-          <div className="mt-1 flex flex-wrap gap-1">
-            {benefits.slice(0, 2).map((b, i) => (
-              <span key={i} className="text-[10px] font-medium text-slate-700 bg-slate-100 px-2 py-0.5 rounded-md truncate max-w-full">
-                ✨ {b}
-              </span>
-            ))}
-          </div>
+    <CardShell to={`/mandir-seva/event/${e.id}`} label={e.title} index={index}>
+      <div className="relative aspect-[16/10] overflow-hidden bg-cream">
+        <Img src={e.image_url} alt={e.title} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" />
+        <span className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+        <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-2.5 py-1 text-[12px] font-bold text-leaf-800 shadow-sm">
+          <Icon name="play" className="h-3 w-3 text-leaf-600" strokeWidth={2} />{hi ? 'वीडियो प्रमाण' : 'Video proof'}
+        </span>
+        {e.temple && e.temple.name && (
+          <p className="absolute inset-x-3 bottom-2.5 m-0 flex items-center gap-1.5 truncate text-[13px] font-semibold text-white">
+            <Icon name="temple" className="h-4 w-4 shrink-0 text-honey-200" strokeWidth={1.9} /><span className="truncate">{e.temple.name}</span>
+          </p>
         )}
-
-        <div className="pt-2 mt-auto border-t border-slate-100 flex items-center justify-between gap-3">
-          <div>
-            <span className="text-[11px] text-slate-500 block">{lang === 'hi' ? 'सुलभ दक्षिणा' : 'Starting from'}</span>
-            <span className="text-base font-extrabold text-[#164B32]">{money(from)}</span>
-          </div>
-          <Link
-            to={`/mandir-seva/event/${e.id}`}
-            className="px-5 py-2.5 rounded-full bg-gradient-to-r from-[#D9A441] to-[#B3832B] text-[#183C2B] font-extrabold text-xs uppercase tracking-wider no-underline shadow-sm hover:shadow-md transition-all flex items-center gap-1"
-          >
-            <span>{closed ? (lang === 'hi' ? 'विवरण देखें' : 'View Details') : (lang === 'hi' ? 'संकल्प लें →' : 'Participate →')}</span>
-          </Link>
+      </div>
+      <div className="flex flex-1 flex-col p-4 sm:p-5">
+        <h3 className="m-0 line-clamp-2 font-serif text-[19px] font-bold leading-snug text-leaf-900">{e.title}</h3>
+        <p className="m-0 mt-2 flex items-center gap-2 text-[13.5px] text-stone-600"><Icon name="calendar" className="h-4 w-4 shrink-0 text-honey-600" strokeWidth={1.9} />{dateTime(e.starts_at)}</p>
+        {!closed && (
+          <p className="m-0 mt-2 inline-flex w-fit items-center gap-1.5 rounded-full bg-honey-50 px-2.5 py-1 text-[12.5px] font-semibold text-honey-700 ring-1 ring-inset ring-honey-200">
+            <Icon name="sun" className="h-3.5 w-3.5" strokeWidth={2} />{hi ? 'बुकिंग बंद होने में' : 'Closes in'} {left}
+          </p>
+        )}
+        {benefits.length > 0 && (
+          <ul className="m-0 mt-3 list-none space-y-1 p-0">
+            {benefits.slice(0, 2).map((b, i) => (
+              <li key={i} className="flex items-start gap-2 text-[13.5px] leading-snug text-stone-600"><Icon name="check" className="mt-0.5 h-3.5 w-3.5 shrink-0 text-leaf-600" strokeWidth={2.6} /><span className="line-clamp-1">{b}</span></li>
+            ))}
+          </ul>
+        )}
+        <div className="min-h-3 flex-1" />
+        <div className="mt-3 flex items-center justify-between gap-3 border-t border-dashed border-cream-line pt-4">
+          <span className="leading-tight">
+            <span className="block text-[12.5px] text-stone-500">{hi ? 'दक्षिणा' : 'Starting from'}</span>
+            <span className="text-[19px] font-extrabold text-leaf-900">{money(from)}</span>
+          </span>
+          <Button to={`/mandir-seva/event/${e.id}`} size="sm" arrow={!closed} variant={closed ? 'outline' : 'primary'} className="relative z-20 !h-10 !px-4" tabIndex={-1}>
+            {closed ? (hi ? 'विवरण देखें' : 'View details') : (hi ? 'संकल्प लें' : 'Participate')}
+          </Button>
         </div>
       </div>
-    </article>
+    </CardShell>
   );
 }
 
-function ChadhavaPresetCard({ item, lang = 'hi' }) {
+function ChadhavaPresetCard({ item, lang = 'hi', index }) {
   const isHi = lang === 'hi';
   const templeName = isHi ? item.temple : (item.temple_en || item.temple);
   const deityName = isHi ? item.deity : (item.deity_en || item.deity);
@@ -255,92 +298,62 @@ function ChadhavaPresetCard({ item, lang = 'hi' }) {
   const tagName = isHi ? item.tag : (item.tag_en || item.tag);
 
   return (
-    <article translate="no" className="rounded-3xl bg-white border border-[#DDEBD5] shadow-md hover:shadow-xl transition-all duration-300 overflow-hidden flex flex-col group">
-      <div className="relative h-44 bg-slate-100 overflow-hidden">
-        <img
-          src={item.image}
-          alt={templeName}
-          loading="lazy"
-          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-          onError={(ev) => { ev.currentTarget.src = '/assets/img/temples/mahakaleshwar-ujjain.jpg'; }}
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent" />
-        <span className="absolute top-3 left-3 text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full bg-amber-400 text-[#183C2B] shadow-sm">
-          {tagName}
-        </span>
-        <div className="absolute bottom-2.5 left-3 right-3 text-white">
-          <p className="text-[10px] font-bold text-amber-200 uppercase tracking-wider m-0">{deityName}</p>
-          <h3 className="font-serif text-sm font-bold text-white m-0 truncate">{templeName}</h3>
+    <CardShell to={`/mandir-seva/temple/${item.slug}?from=chadhava`} state={{ from: 'chadhava' }} label={templeName} index={index}>
+      <div className="relative aspect-square overflow-hidden bg-cream sm:aspect-[4/3]">
+        <Img src={item.image} alt={templeName} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" />
+        <span className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
+        <span className="absolute left-2 top-2 max-w-[calc(100%-1rem)] truncate rounded-full bg-honey-300 px-2 py-0.5 text-[11px] font-bold text-leaf-900 shadow-sm sm:left-3 sm:top-3 sm:px-2.5 sm:py-1 sm:text-[12px]">{tagName}</span>
+        <div className="absolute inset-x-2.5 bottom-2.5 sm:inset-x-3 sm:bottom-3">
+          <p className="m-0 truncate text-[11.5px] font-semibold text-honey-200 sm:text-[12.5px]">{deityName}</p>
+          <h3 className="m-0 line-clamp-2 font-serif text-[14.5px] font-bold leading-snug text-white sm:line-clamp-1 sm:text-[17px]">{templeName}</h3>
         </div>
       </div>
-
-      <div className="p-4 flex flex-col gap-2 flex-1">
-        <p className="text-xs text-slate-700 m-0 font-medium line-clamp-2">
-          🪔 <b>{isHi ? 'पवित्र अर्पण:' : 'Holy Offering:'}</b> {offeringName}
+      <div className="flex flex-1 flex-col p-3 sm:p-4">
+        <p className="m-0 flex items-start gap-2 text-[13px] leading-snug text-stone-700 sm:text-[14px]">
+          <Icon name="diya" className="mt-0.5 h-4 w-4 shrink-0 text-honey-600" strokeWidth={1.9} /><span className="line-clamp-2">{offeringName}</span>
         </p>
-        <p className="text-[11px] text-slate-500 m-0">📍 {cityName}</p>
-
-        <div className="flex items-center gap-2 text-[10px] text-emerald-800 bg-emerald-50 px-2 py-1 rounded-lg border border-emerald-200/50 mt-1">
-          <span>📹</span>
-          <span>{isHi ? 'WhatsApp पर रिकॉर्डेड वीडियो प्रमाण' : 'Recorded WhatsApp Video Proof'}</span>
-        </div>
-
-        <div className="pt-3 mt-auto border-t border-slate-100 flex items-center justify-between">
-          <div>
-            <span className="text-[10px] text-slate-500 block">{isHi ? 'मात्र' : 'Only'}</span>
-            <span className="text-base font-extrabold text-[#164B32]">₹{item.price}</span>
-          </div>
-          <Link
-            to={`/mandir-seva/temple/${item.slug}`}
-            className="px-4 py-2 rounded-full bg-[#164B32] text-[#FFFDF5] font-bold text-xs uppercase tracking-wider no-underline hover:bg-[#520C1F] transition-all"
-          >
-            {isHi ? 'चढ़ावा चढ़ाएं →' : 'Offer Chadhava →'}
-          </Link>
+        <p className="m-0 mt-1.5 hidden items-center gap-2 text-[13px] text-stone-500 sm:flex"><Icon name="home" className="h-4 w-4 shrink-0 text-leaf-600" strokeWidth={1.9} />{cityName}</p>
+        <div className="min-h-3 flex-1" />
+        <div className="mt-3 flex flex-col items-stretch gap-2.5 border-t border-dashed border-cream-line pt-3 sm:flex-row sm:items-center sm:justify-between sm:gap-2 sm:pt-3.5">
+          <span className="leading-tight">
+            <span className="block text-[12px] text-stone-500">{isHi ? 'मात्र' : 'Only'}</span>
+            <span className="text-[17px] font-extrabold text-leaf-900 sm:text-[19px]">₹{item.price}</span>
+          </span>
+          <Button to={`/mandir-seva/temple/${item.slug}?from=chadhava`} size="sm" icon="diya" className="relative z-20 !h-10 !px-4" tabIndex={-1}>{isHi ? 'चढ़ावा चढ़ाएं' : 'Offer'}</Button>
         </div>
       </div>
-    </article>
+    </CardShell>
   );
 }
 
-function TempleCard({ t, lang = 'hi', from = 'puja' }) {
+function TempleCard({ t, lang = 'hi', from = 'puja', index }) {
   const isHi = lang === 'hi';
   const templeUrl = `/mandir-seva/temple/${t.slug}?from=${from}`;
   return (
-    <article translate="no" className="rounded-3xl bg-white border border-[#DDEBD5] shadow-md hover:shadow-xl transition-all duration-300 overflow-hidden flex flex-col group">
-      <Link to={templeUrl} state={{ from }} className="block relative h-44 bg-slate-100 overflow-hidden" tabIndex={-1} aria-hidden="true">
-        <img
-          src={t.image_url}
-          alt={t.name}
-          loading="lazy"
-          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-          onError={(e) => { e.currentTarget.src = '/assets/img/temples/mahakaleshwar-ujjain.jpg'; }}
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
-        <span className="absolute bottom-2.5 left-3 text-[10px] font-extrabold uppercase tracking-wider text-amber-200">
-          📍 {[t.city, t.state].filter(Boolean).join(', ')}
+    <CardShell to={templeUrl} state={{ from }} label={t.name} index={index}>
+      <div className="relative block aspect-[4/3] overflow-hidden bg-cream sm:aspect-[16/10]">
+        <Img src={t.image_url} alt={t.name} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" />
+        <span className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent" />
+        <span className="absolute bottom-2 left-2 right-2 inline-flex w-fit max-w-[calc(100%-1rem)] items-center gap-1.5 rounded-full bg-white/95 px-2 py-0.5 text-[11px] font-semibold text-leaf-800 shadow-sm sm:bottom-2.5 sm:left-3 sm:px-2.5 sm:py-1 sm:text-[12px]">
+          <Icon name="home" className="h-3.5 w-3.5 shrink-0 text-leaf-600" strokeWidth={2} /><span className="truncate">{[t.city, t.state].filter(Boolean).join(', ')}</span>
         </span>
-      </Link>
-      <div className="p-4 flex flex-col gap-1.5 flex-1">
-        <span className="text-[11px] font-bold text-[#A77B25]" translate="no">✦ {t.deity}</span>
-        <h3 className="font-serif text-base font-bold text-[#183C2B] m-0 line-clamp-1" translate="no">
-          <Link to={templeUrl} state={{ from }} className="no-underline text-inherit hover:text-[#164B32]">
-            {t.name}
-          </Link>
+      </div>
+      <div className="flex flex-1 flex-col p-3 sm:p-5">
+        <p className="m-0 flex items-center gap-1.5 text-[12px] font-semibold text-honey-700 sm:text-[13px]"><Icon name="sparkle" className="h-3.5 w-3.5 shrink-0" strokeWidth={2} /><span className="truncate">{t.deity}</span></p>
+        <h3 className="m-0 mt-1 line-clamp-2 font-serif text-[15.5px] font-bold leading-snug text-leaf-900 sm:line-clamp-1 sm:text-[19px]">
+          <span className="transition-colors group-hover:text-leaf-600">{t.name}</span>
         </h3>
-        <p className="text-xs text-slate-500 m-0 line-clamp-2 leading-relaxed" translate="no">
-          {t.description}
-        </p>
-        <div className="flex items-center justify-between mt-auto pt-3 border-t border-slate-100">
-          <div>
-            <span className="text-[10px] text-slate-500 block">{isHi ? 'सेवा दक्षिणा' : 'Starting from'}</span>
-            <span className="text-sm font-bold text-[#164B32]">{money(t.starting_price)}</span>
-          </div>
-          <Link to={templeUrl} state={{ from }} className="shop-btn shop-btn--gold no-underline text-xs">
-            {isHi ? 'तीर्थ सेवा →' : 'Explore Seva →'}
-          </Link>
+        <p className="m-0 mt-1.5 hidden text-[14px] leading-relaxed text-stone-500 sm:line-clamp-2">{t.description}</p>
+        <div className="min-h-3 flex-1" />
+        <div className="mt-3 flex flex-col items-stretch gap-2.5 border-t border-dashed border-cream-line pt-3 sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:pt-4">
+          <span className="leading-tight">
+            <span className="block text-[12px] text-stone-500 sm:text-[12.5px]">{isHi ? 'सेवा दक्षिणा' : 'Starting from'}</span>
+            <span className="text-[17px] font-extrabold text-leaf-900 sm:text-[19px]">{money(t.starting_price)}</span>
+          </span>
+          <Button to={templeUrl} state={{ from }} size="sm" arrow variant="gold" className="relative z-20 !h-10 !px-4" tabIndex={-1}>{isHi ? 'सेवा देखें' : 'Explore seva'}</Button>
         </div>
       </div>
-    </article>
+    </CardShell>
   );
 }
 
@@ -373,9 +386,9 @@ function MyBookings({ lang }) {
   useEffect(load, [load]);
 
   if (!currentUser) {
-    return <Notice action="Sign in" onAction={() => openAuthModal('login')}>Sign in to see your bookings, their status and the video proof of your sankalp.</Notice>;
+    return <Notice icon="lock" action="Sign in" onAction={() => openAuthModal('login')}>Sign in to see your bookings, their status and the video proof of your sankalp.</Notice>;
   }
-  if (state.loading) return <p role="status" className="text-center text-xs text-slate-500 py-12">लोड हो रहा है...</p>;
+  if (state.loading) return <Loading text={lang === 'hi' ? 'लोड हो रहा है...' : 'Loading...'} />;
   if (state.error) return <Notice action="Try again" onAction={load}>{state.error.message}</Notice>;
   if (!state.list.length) return <Notice>You have not booked any seva yet. Pick a temple and offer your first seva.</Notice>;
 
@@ -392,37 +405,37 @@ function MyBookings({ lang }) {
   };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-4">
-      {message && <p role="status" className="text-xs rounded-xl px-4 py-3" style={{ background: message.ok ? '#ecfdf5' : '#fef2f2', color: message.ok ? '#166534' : '#991b1b' }}>{message.text}</p>}
+    <div className="mx-auto max-w-4xl space-y-4">
+      {message && <p role="status" className={`m-0 rounded-2xl px-4 py-3 text-[14px] ring-1 ring-inset ${message.ok ? 'bg-leaf-50 text-leaf-800 ring-leaf-200' : 'bg-rose-50 text-rose-800 ring-rose-200'}`}>{message.text}</p>}
       {state.list.map((b) => (
-        <article key={b.id} className="p-5 rounded-3xl bg-white border border-[#DDEBD5] shadow-sm">
-          <div className="flex items-start justify-between gap-3 flex-wrap">
+        <article key={b.id} className="rounded-[22px] border border-cream-line bg-white p-5 shadow-[0_16px_36px_-30px_rgba(24,62,17,0.55)] sm:p-6">
+          <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="min-w-0">
-              <p className="text-[11px] text-slate-500 m-0" translate="no">{b.booking_number} · {dateOnly(b.created_at)}</p>
-              <h3 className="font-serif text-base font-bold text-[#183C2B] my-1" translate="no">{b.offering_title}</h3>
-              <p className="text-xs text-slate-600 m-0 font-medium" translate="no">📍 {b.temple_name}</p>
-              <p className="text-xs text-slate-500 m-0 mt-1"><span>यजमान:</span> <b className="text-slate-700" translate="no">{b.devotee_name}{b.gotra ? ` · गोत्र: ${b.gotra}` : ''}</b></p>
-              {b.scheduled_for && <p className="text-xs text-slate-500 m-0"><span>तिथि:</span> {dateOnly(b.scheduled_for)}</p>}
+              <p className="m-0 text-[13px] text-stone-500" translate="no">{b.booking_number} · {dateOnly(b.created_at)}</p>
+              <h3 className="m-0 mt-1 font-serif text-[19px] font-bold text-leaf-900" translate="no">{b.offering_title}</h3>
+              <p className="m-0 mt-1 flex items-center gap-1.5 text-[14px] font-medium text-stone-600" translate="no"><Icon name="temple" className="h-4 w-4 text-leaf-600" strokeWidth={1.9} />{b.temple_name}</p>
+              <p className="m-0 mt-1 text-[14px] text-stone-500"><span>यजमान:</span> <b className="text-stone-700" translate="no">{b.devotee_name}{b.gotra ? ` · गोत्र: ${b.gotra}` : ''}</b></p>
+              {b.scheduled_for && <p className="m-0 text-[14px] text-stone-500"><span>तिथि:</span> {dateOnly(b.scheduled_for)}</p>}
             </div>
             <div className="text-right">
-              <span className="inline-block text-[11px] font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-200">{statusText(b.service_status || b.status)}</span>
-              <p className="text-base font-extrabold text-[#164B32] m-0 mt-1.5">{money(b.amount_paid)}</p>
+              <span className="inline-block rounded-full bg-honey-100 px-3 py-1 text-[13px] font-bold text-honey-700 ring-1 ring-inset ring-honey-200">{statusText(b.service_status || b.status)}</span>
+              <p className="m-0 mt-1.5 text-[19px] font-extrabold text-leaf-900">{money(b.amount_paid)}</p>
             </div>
           </div>
-          <div className="flex gap-2.5 flex-wrap mt-4 pt-3 border-t border-slate-100">
-            {b.video_proof_url && <a href={b.video_proof_url} target="_blank" rel="noopener noreferrer" className="shop-btn shop-btn--gold no-underline text-xs flex items-center gap-1"><span>▶</span><span>Watch video proof</span></a>}
-            {b.certificate_available && <button type="button" disabled={busyId === b.id} onClick={() => certificate(b)} className="shop-btn shop-btn--ghost text-xs cursor-pointer">📜 Download certificate</button>}
-            {b.status === 'PAID' && <button type="button" disabled={busyId === b.id} onClick={() => setConfirming(b)} className="shop-btn shop-btn--ghost text-xs cursor-pointer text-rose-700 hover:bg-rose-50">Cancel booking</button>}
+          <div className="mt-4 flex flex-wrap gap-2.5 border-t border-dashed border-cream-line pt-4">
+            {b.video_proof_url && <Button href={b.video_proof_url} target="_blank" rel="noopener noreferrer" size="sm" icon="play">Watch video proof</Button>}
+            {b.certificate_available && <Button size="sm" variant="gold" icon="text" disabled={busyId === b.id} onClick={() => certificate(b)}>Download certificate</Button>}
+            {b.status === 'PAID' && <button type="button" disabled={busyId === b.id} onClick={() => setConfirming(b)} className="rounded-full px-4 py-2 text-[14px] font-semibold text-rose-700 ring-1 ring-inset ring-rose-200 transition hover:bg-rose-50">Cancel booking</button>}
           </div>
         </article>
       ))}
       {confirming && (
         <SimpleDialog label="Cancel booking" onClose={() => setConfirming(null)}>
-          <h3 className="font-serif text-lg font-bold text-[#183C2B] mt-0 pr-10">Cancel this booking?</h3>
-          <p className="text-xs text-slate-600">{confirming.offering_title} · {confirming.booking_number}. The amount paid will be returned to your wallet.</p>
-          <div className="flex gap-2 mt-4">
-            <button type="button" disabled={busyId === confirming.id} onClick={() => cancel(confirming)} className="flex-1 py-2.5 rounded-xl bg-[#164B32] text-[#FFFDF5] font-bold text-xs cursor-pointer border-0">Yes, cancel</button>
-            <button type="button" onClick={() => setConfirming(null)} className="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs cursor-pointer border-0">Keep booking</button>
+          <h3 className="mt-0 pr-10 font-serif text-[20px] font-bold text-leaf-900">Cancel this booking?</h3>
+          <p className="text-[14px] text-stone-600">{confirming.offering_title} · {confirming.booking_number}. The amount paid will be returned to your wallet.</p>
+          <div className="mt-4 flex gap-2">
+            <Button disabled={busyId === confirming.id} onClick={() => cancel(confirming)} className="flex-1">Yes, cancel</Button>
+            <Button variant="outline" onClick={() => setConfirming(null)} className="flex-1">Keep booking</Button>
           </div>
         </SimpleDialog>
       )}
@@ -430,10 +443,40 @@ function MyBookings({ lang }) {
   );
 }
 
+// Deity filter for the puja list, as a dropdown.
+function DeitySelect({ value, onChange, hi }) {
+  return (
+    <label className="relative flex w-full items-center lg:w-80">
+      <span className="sr-only">{hi ? 'देवता चुनें' : 'Choose a deity'}</span>
+      <Icon name="lotus" className="pointer-events-none absolute left-4 h-5 w-5 text-leaf-600" strokeWidth={1.9} />
+      <select
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className="h-12 w-full cursor-pointer appearance-none rounded-full border border-leaf-200 bg-white pl-12 pr-11 text-[15.5px] font-semibold text-leaf-900 shadow-[0_12px_30px_-20px_rgba(24,62,17,0.4)] outline-none transition hover:border-leaf-400 focus:border-leaf-400 focus:ring-4 focus:ring-leaf-100 focus-visible:!outline-none"
+      >
+        {PUJA_FILTERS.map((f) => <option key={f.id} value={f.id}>{hi ? f.label_hi : f.label_en}</option>)}
+      </select>
+      <Icon name="chevron" className="pointer-events-none absolute right-4 h-4 w-4 text-stone-500" strokeWidth={2.2} />
+    </label>
+  );
+}
+
+function SearchBox({ value, onChange, placeholder, className = '' }) {
+  return (
+    <label className={`flex h-12 items-center gap-2 rounded-full border border-leaf-200 bg-white pl-4 pr-2 shadow-[0_12px_30px_-20px_rgba(24,62,17,0.4)] transition focus-within:border-leaf-400 ${className}`}>
+      <Icon name="search" className="h-5 w-5 shrink-0 text-leaf-600" strokeWidth={2} />
+      <input type="search" value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} aria-label={placeholder}
+        className="min-w-0 flex-1 border-0 bg-transparent text-[15px] text-stone-800 outline-none placeholder:text-stone-500 focus-visible:!outline-none" />
+      {value && <button type="button" onClick={() => onChange('')} aria-label="Clear search" className="flex h-8 w-8 items-center justify-center rounded-full text-stone-400 hover:bg-cream hover:text-leaf-800"><Icon name="close" className="h-4 w-4" strokeWidth={2} /></button>}
+    </label>
+  );
+}
+
 export default function MandirSevaPage({ section = 'all' }) {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const lang = useLang();
+  const hi = lang === 'hi';
   const now = useNow();
   const tab = tabFor(section, params);
   const [query, setQuery] = useState('');
@@ -446,8 +489,9 @@ export default function MandirSevaPage({ section = 'all' }) {
 
   const q = query.trim().toLowerCase();
 
-  const shownTemples = useMemo(() => ((temples.data && temples.data.temples) || []).filter((t) =>
-    !q || [t.name, t.deity, t.city, t.state].some((x) => String(x || '').toLowerCase().includes(q))), [temples.data, q]);
+  const allTemples = useMemo(() => (temples.data && temples.data.temples) || [], [temples.data]);
+  const shownTemples = useMemo(() => allTemples.filter((t) =>
+    !q || [t.name, t.deity, t.city, t.state].some((x) => String(x || '').toLowerCase().includes(q))), [allTemples, q]);
 
   const allEventsList = useMemo(() => (events.data && events.data.events) || [], [events.data]);
 
@@ -475,344 +519,145 @@ export default function MandirSevaPage({ section = 'all' }) {
     });
   }, [allEventsList, q]);
 
-  const goTab = (tabObj) => {
-    navigate(tabObj.path);
-  };
+  const presets = CHADHAVA_PRESETS.filter((p) => {
+    if (!q) return true;
+    const searchScope = `${p.temple} ${p.temple_en || ''} ${p.deity} ${p.deity_en || ''} ${p.city} ${p.city_en || ''} ${p.offering} ${p.offering_en || ''}`.toLowerCase();
+    return searchScope.includes(q);
+  });
+
+  const hero = HERO[tab];
+  const L = (pair) => (hi ? pair[0] : pair[1]);
+  const scrollToContent = () => document.getElementById('mandir-content')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const onHeroSearch = (e) => { e.preventDefault(); scrollToContent(); };
+  const grid = 'grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3 lg:gap-6';
 
   return (
-    <div className="mandir-page w-full min-w-0 max-w-full overflow-x-hidden bg-[#FAF9F2] min-h-screen pb-20">
-      {/* Sacred Breadcrumbs Navigation */}
-      <nav aria-label="Breadcrumb" className="max-w-7xl mx-auto px-4 pt-3 pb-1 text-xs text-slate-500 font-medium">
-        <ol className="flex items-center gap-2 list-none p-0 m-0 flex-wrap">
-          <li>
-            <Link to="/" className="text-slate-500 hover:text-[#164B32] transition-colors no-underline">
-              {lang === 'hi' ? 'होम' : 'Home'}
-            </Link>
-          </li>
-          <li className="text-slate-400">›</li>
-          <li>
-            <Link to="/mandir-seva" className={`no-underline transition-colors ${tab ? 'text-slate-500 hover:text-[#164B32]' : 'text-[#164B32] font-bold'}`}>
-              {lang === 'hi' ? 'मंदिर सेवा' : 'Mandir Seva'}
-            </Link>
-          </li>
-          {tab === 'puja' && (
-            <>
-              <li className="text-slate-400">›</li>
-              <li className="text-[#164B32] font-bold" aria-current="page">
-                {lang === 'hi' ? 'संकल्प पूजा' : 'Online Puja'}
-              </li>
-            </>
-          )}
-          {tab === 'chadhava' && (
-            <>
-              <li className="text-slate-400">›</li>
-              <li className="text-[#164B32] font-bold" aria-current="page">
-                {lang === 'hi' ? 'दैनिक चढ़ावा' : 'Daily Chadhava'}
-              </li>
-            </>
-          )}
-          {tab === 'temples' && (
-            <>
-              <li className="text-slate-400">›</li>
-              <li className="text-[#164B32] font-bold" aria-current="page">
-                {lang === 'hi' ? 'तीर्थ दर्शन' : 'Holy Temples'}
-              </li>
-            </>
-          )}
-          {tab === 'mine' && (
-            <>
-              <li className="text-slate-400">›</li>
-              <li className="text-[#164B32] font-bold" aria-current="page">
-                {lang === 'hi' ? 'मेरी सेवा' : 'My Bookings'}
-              </li>
-            </>
-          )}
-        </ol>
-      </nav>
-
-      {/* Majestic Photographic Sacred Banner with 100% Contrast & High-Res Artwork */}
-      <section className="max-w-7xl mx-auto px-4 pt-2 pb-2">
-        <header
-          className="service-banner service-banner--mandir max-w-7xl mx-auto sacred-hero-banner relative rounded-3xl overflow-hidden shadow-xl"
-          translate="no"
-          style={{
-            backgroundColor: '#164B32',
-            border: '1.5px solid #D9A441',
-          }}
+    <div className="ui-v2 w-full min-w-0 overflow-x-hidden bg-cream pb-16 sm:pb-20">
+      {/* ---------- hero + trust strip, in the style of the home page ---------- */}
+      <div translate="no">
+        <PageHero
+          id="mandir-title"
+          image={hero.image}
+          onImageError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = '/assets/img/mandir-banner.webp'; }}
+          kicker={L(hero.kicker)}
+          lead={L(hero.lead)}
+          highlight={L(hero.highlight)}
+          sub={L(hero.sub)}
         >
-          {/* Authentic Divine Altar & Temple Backdrop */}
-          <figure className="service-banner__art">
-            <img
-              src={tab === 'puja' ? '/assets/img/puja-banner.webp' : '/assets/img/mandir-banner.webp'}
-              alt="Mandir Seva Altar"
-              fetchPriority="high"
-              onError={(e) => {
-                e.currentTarget.onerror = null;
-                e.currentTarget.src = '/assets/img/mandir-banner.webp';
-              }}
-            />
-          </figure>
-
-          <div className="mandir-hero__copy service-banner__copy relative z-10 max-w-2xl text-white">
-            {tab === 'puja' && (
-              <>
-                <span className="mandir-hero__eyebrow inline-block text-[11px] font-extrabold uppercase tracking-widest text-[#EFD4A0] bg-black/30 backdrop-blur-xs px-3 py-1 rounded-full mb-3 border border-[#D9A441]/40" translate="no">
-                  {lang === 'hi' ? '✦ वैदिक संकल्प पूजा · तीर्थ पुरोहितों द्वारा ✦' : '✦ VEDIC SANKALP PUJA · BY CHIEF PRIESTS ✦'}
-                </span>
-                <h1 className="sacred-hero-title font-serif text-2xl sm:text-4xl font-bold leading-tight mb-3" style={{ color: '#FFFDF5' }} translate="no">
-                  {lang === 'hi' ? 'वैदिक संकल्प पूजा — घर बैठे पाएं ' : 'Vedic Sankalp Puja — Divine Blessings from '}
-                  <span className="text-[#D9A441]">{lang === 'hi' ? 'तीर्थस्थलों का दिव्य आशीर्वाद' : 'Sacred Pilgrimages'}</span>
-                </h1>
-                <p className="sacred-hero-desc text-xs sm:text-sm text-slate-100 leading-relaxed mb-6 max-w-xl" translate="no">
-                  {lang === 'hi'
-                    ? 'अपने नाम व गोत्र से देश के सुप्रसिद्ध ज्योतिर्लिंगों और शक्तिपीठों में संपूर्ण शास्त्रीय विधि-विधान से संकल्प पूजा करवाएं। पूजा का वीडियो प्रमाण एवं पावन महाप्रसाद आपके द्वार।'
-                    : 'Perform scriptural pujas in your name and gotra across renowned Jyotirlingas and Shaktipeeths. Receive recorded video proof on WhatsApp and holy prasad at your doorstep.'}
-                </p>
-              </>
-            )}
-
-            {tab === 'chadhava' && (
-              <>
-                <span className="mandir-hero__eyebrow inline-block text-[11px] font-extrabold uppercase tracking-widest text-[#EFD4A0] bg-black/30 backdrop-blur-xs px-3 py-1 rounded-full mb-3 border border-[#D9A441]/40" translate="no">
-                  {lang === 'hi' ? '✦ नित्य मंदिर चढ़ावा सेवा ✦' : '✦ DAILY TEMPLE CHADHAVA SERVICE ✦'}
-                </span>
-                <h1 className="sacred-hero-title font-serif text-2xl sm:text-4xl font-bold leading-tight mb-3" style={{ color: '#FFFDF5' }} translate="no">
-                  {lang === 'hi' ? 'दैनिक मंदिर चढ़ावा — आपके नाम से ' : 'Daily Temple Offerings — In Your Name at the '}
-                  <span className="text-[#D9A441]">{lang === 'hi' ? 'गर्भगृह में पवित्र अर्पण' : 'Sacred Sanctum'}</span>
-                </h1>
-                <p className="sacred-hero-desc text-xs sm:text-sm text-slate-100 leading-relaxed mb-6 max-w-xl" translate="no">
-                  {lang === 'hi'
-                    ? 'श्री महाकालेश्वर, काशी विश्वनाथ, श्री शनि शिंगणापुर और माँ कामाख्या जैसे पावन धामों में आज ही दीप, फूल, भस्म व तेल अर्पित करें। 100% प्रामाणिक वीडियो दर्शन पाएं।'
-                    : 'Offer sacred lamps, bilva leaves, bhasma, milk and oil at Mahakaleshwar, Kashi Vishwanath, Shani Shingnapur & Kamakhya. Receive authentic video proof.'}
-                </p>
-              </>
-            )}
-
-            {(tab === 'temples' || tab === 'mine') && (
-              <>
-                <span className="mandir-hero__eyebrow inline-block text-[11px] font-extrabold uppercase tracking-widest text-[#EFD4A0] bg-black/30 backdrop-blur-xs px-3 py-1 rounded-full mb-3 border border-[#D9A441]/40" translate="no">
-                  {lang === 'hi' ? '✦ भारत के पावन तीर्थ एवं देवस्थान ✦' : '✦ HOLY TEMPLES & PILGRIMAGES OF INDIA ✦'}
-                </span>
-                <h1 className="sacred-hero-title font-serif text-2xl sm:text-4xl font-bold leading-tight mb-3" style={{ color: '#FFFDF5' }} translate="no">
-                  {lang === 'hi' ? 'द्वादश ज्योतिर्लिंग एवं ' : '12 Sacred Jyotirlingas & '}
-                  <span className="text-[#D9A441]">{lang === 'hi' ? 'प्राचीन शक्तिपीठ दर्शन' : 'Ancient Shaktipeeths'}</span>
-                </h1>
-                <p className="sacred-hero-desc text-xs sm:text-sm text-slate-100 leading-relaxed mb-6 max-w-xl" translate="no">
-                  {lang === 'hi'
-                    ? 'भारत के प्राचीनतम तीर्थस्थलों के इतिहास, आरती समय और विशेष अनुष्ठान सेवा का विवरण देखें और अपनी मनोकामना पूर्ति हेतु सुलभ सेवा संकल्प लें।'
-                    : 'Explore the mythology, daily aarti schedules, and sacred offerings of India’s most revered pilgrimage shrines. Book authentic sevas with full transparency.'}
-                </p>
-              </>
-            )}
-
-            {/* 4 Trust Seals in Solid High Contrast */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4 border-t border-white/20 text-xs">
-              <div className="flex items-center gap-2">
-                <span className="text-lg">📹</span>
-                <div>
-                  <b className="text-white block text-[11px]">{lang === 'hi' ? 'प्रमाण वीडियो' : 'Video Proof'}</b>
-                  <small className="text-slate-200 text-[10px]">{lang === 'hi' ? 'नाम-गोत्र संकल्प सहित' : 'With Name & Gotra'}</small>
-                </div>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="text-lg">🛕</span>
-                <div>
-                  <b className="text-white block text-[11px]">{lang === 'hi' ? 'तीर्थ पुरोहित' : 'Vedic Priests'}</b>
-                  <small className="text-slate-200 text-[10px]">{lang === 'hi' ? 'शास्त्रसम्मत विधि-विधान' : 'Scriptural Vidhi'}</small>
-                </div>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="text-lg">📦</span>
-                <div>
-                  <b className="text-white block text-[11px]">{lang === 'hi' ? 'घर पर प्रसाद' : 'Prasad Delivery'}</b>
-                  <small className="text-slate-200 text-[10px]">{lang === 'hi' ? 'गंगाजल व रक्षासूत्र' : 'Consecrated Kit'}</small>
-                </div>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="text-lg">🪙</span>
-                <div>
-                  <b className="text-white block text-[11px]">{lang === 'hi' ? 'वॉलेट सुरक्षा' : 'Wallet Security'}</b>
-                  <small className="text-slate-200 text-[10px]">{lang === 'hi' ? 'संतुष्टि या 100% रिफंड' : '100% Guarantee'}</small>
-                </div>
-              </div>
-            </div>
+          {tab === 'puja' && (
+            <form role="search" onSubmit={onHeroSearch} className="mx-auto mt-7 flex max-w-[560px] items-center gap-2 rounded-full border border-leaf-200 bg-white p-1.5 pl-5 shadow-[0_12px_30px_-18px_rgba(24,62,17,0.4)] transition focus-within:border-leaf-400 focus-within:shadow-[0_14px_34px_-14px_rgba(76,128,8,0.45)] lg:mx-0">
+              <Icon name="search" className="h-5 w-5 text-leaf-600" strokeWidth={2} />
+              <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={L(hero.search)} aria-label={L(hero.search)}
+                className="min-w-0 flex-1 border-0 bg-transparent py-2.5 text-[15.5px] text-stone-800 outline-none placeholder:text-stone-500 focus-visible:!outline-none" />
+              <Button type="submit" size="md" icon="search" className="shrink-0 !px-4 sm:!px-6"><span className="hidden min-[380px]:inline">{hi ? 'खोजें' : 'Search'}</span></Button>
+            </form>
+          )}
+          <div className="mt-6 flex flex-col items-stretch gap-3 sm:flex-row sm:flex-wrap sm:justify-center lg:justify-start">
+            <Button to={tab === 'chadhava' ? '/mandir-seva' : '/mandir-seva/chadhava'} size="lg" icon={tab === 'chadhava' ? 'temple' : 'diya'} arrow className="w-full sm:w-auto">
+              {tab === 'chadhava' ? (hi ? 'सभी मंदिर देखें' : 'Explore temples') : (hi ? 'चढ़ावा चढ़ाएं' : 'Offer chadhava')}
+            </Button>
+            <Button to="/mandir-seva?tab=mine" variant="gold" size="lg" icon="calendar" className="w-full sm:w-auto [&_svg:first-of-type]:text-honey-500">{hi ? 'मेरी सेवा' : 'My bookings'}</Button>
           </div>
-        </header>
-      </section>
-
-      {/* Main 4 Navigation Tabs */}
-      <div className="max-w-7xl mx-auto px-4 my-6" id="mandir-tabs-section">
-        <div className="flex items-center justify-center sm:justify-start gap-2 overflow-x-auto pb-2 scrollbar-none" role="tablist">
-          {MAIN_TABS.map((t) => {
-            const active = tab === t.id;
-            return (
-              <button
-                key={t.id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => goTab(t)}
-                className={`px-5 py-2.5 text-xs font-bold rounded-2xl whitespace-nowrap transition-all duration-200 cursor-pointer border ${
-                  active
-                    ? 'bg-[#164B32] text-[#FFFDF5] border-[#164B32] shadow-md'
-                    : 'bg-white text-slate-700 border-[#DDEBD5] hover:border-[#D9A441]'
-                }`}
-              >
-                {lang === 'hi' ? t.label_hi : t.label_en}
-              </button>
-            );
-          })}
-        </div>
+        </PageHero>
+        <TrustStrip items={TRUST.map(([icon, tHi, tEn, dHi, dEn]) => [icon, hi ? tHi : tEn, hi ? dHi : dEn])} />
       </div>
 
-      {/* Section Content */}
-      <main className="max-w-7xl mx-auto px-4">
-        {/* TAB 1: PUJA PORTAL */}
+      {/* ---------- content ---------- */}
+      <main id="mandir-content" className={`${container} mt-12 scroll-mt-24 sm:mt-16`}>
         {tab === 'puja' && (
           <div>
-            {/* Puja Category Filter Chips */}
-            <div className="flex items-center justify-between gap-3 flex-wrap mb-6">
-              <div className="flex items-center gap-1.5 overflow-x-auto pb-1 max-w-full">
-                {PUJA_FILTERS.map((f) => (
-                  <button
-                    key={f.id}
-                    type="button"
-                    onClick={() => setActivePujaFilter(f.id)}
-                    className={`px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all cursor-pointer border ${
-                      activePujaFilter === f.id
-                        ? 'bg-[#164B32] text-[#FFFDF5] border-[#164B32]'
-                        : 'bg-white text-slate-600 border-slate-200 hover:border-amber-400'
-                    }`}
-                  >
-                    {lang === 'hi' ? f.label_hi : f.label_en}
-                  </button>
-                ))}
-              </div>
-              <div className="w-full sm:w-72">
-                <input
-                  type="search"
-                  className="w-full px-4 py-2 text-xs rounded-full border border-slate-200 bg-white outline-none focus:border-[#D9A441]"
-                  placeholder="पूजा, मंदिर या फल खोजें..."
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                />
-              </div>
+            <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+              <SectionHeading align="left" eyebrow={hi ? 'संकल्प पूजा' : 'Sankalp Puja'} title={hi ? 'आगामी वैदिक पूजा' : 'Upcoming Vedic pujas'} subtitle={hi ? 'अपने नाम व गोत्र से तीर्थ पुरोहितों द्वारा पूजा' : 'Performed by temple priests in your name and gotra'} className="text-center sm:text-left" />
+              <DeitySelect value={activePujaFilter} onChange={setActivePujaFilter} hi={hi} />
             </div>
 
-            {/* Puja Events Grid */}
-            {events.loading && !events.data ? (
-              <p role="status" className="text-center text-xs text-slate-500 py-16">लोड हो रहा है...</p>
-            ) : events.error && !events.data ? (
-              <Notice action="पुनः प्रयास करें" onAction={events.retry}>{events.error.message}</Notice>
-            ) : pujaEvents.length === 0 ? (
-              <Notice action="सभी मंदिर देखें" onAction={() => navigate('/mandir-seva')}>
-                फिलहाल इस श्रेणी में कोई आगामी पूजा उपलब्ध नहीं है। आप किसी भी पवित्र मंदिर में सीधे संकल्प सेवा ले सकते हैं।
-              </Notice>
-            ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {pujaEvents.map((e) => (
-                  <PujaCard key={e.id} e={e} now={now} lang={lang} />
-                ))}
-              </div>
-            )}
+            <div className="mt-8">
+              {events.loading && !events.data ? (
+                <Loading text={hi ? 'लोड हो रहा है...' : 'Loading pujas...'} />
+              ) : events.error && !events.data ? (
+                <Notice action={hi ? 'पुनः प्रयास करें' : 'Try again'} onAction={events.retry}>{events.error.message}</Notice>
+              ) : pujaEvents.length === 0 ? (
+                <>
+                  <Notice icon="flame" action={hi ? 'सभी मंदिर देखें' : 'View all temples'} onAction={() => navigate('/mandir-seva')}>
+                    {hi
+                      ? 'फिलहाल इस श्रेणी में कोई आगामी पूजा उपलब्ध नहीं है। आप किसी भी पवित्र मंदिर में सीधे संकल्प सेवा ले सकते हैं।'
+                      : 'No upcoming puja is open in this category right now. You can book a sankalp seva directly at any of the temples below.'}
+                  </Notice>
+                  {allTemples.length > 0 && (
+                    <div className="mt-14">
+                      <SectionHeading flank title={hi ? 'मंदिरों में संकल्प सेवा' : 'Book seva at a temple'} subtitle={hi ? 'इन पावन धामों में अभी सेवा उपलब्ध है' : 'Seva is open at these temples today'} />
+                      <div className={`${grid} mt-8`}>
+                        {allTemples.slice(0, 6).map((t, i) => <TempleCard key={t.id} t={t} lang={lang} from="puja" index={i} />)}
+                      </div>
+                      <div className="mt-8 text-center"><Button to="/mandir-seva" variant="outline" arrow>{hi ? 'सभी मंदिर देखें' : 'See all temples'}</Button></div>
+                    </div>
+                  )}
+                </>
+              ) : (
+                <div className="grid grid-cols-1 gap-5 min-[560px]:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+                  {pujaEvents.map((e, i) => <PujaCard key={e.id} e={e} now={now} lang={lang} index={i} />)}
+                </div>
+              )}
+            </div>
           </div>
         )}
 
-        {/* TAB 2: CHADHAVA PORTAL */}
         {tab === 'chadhava' && (
           <div>
-            <div className="flex items-center justify-between gap-3 flex-wrap mb-6">
-              <div>
-                <h2 className="font-serif text-lg sm:text-xl font-bold text-[#183C2B] m-0">
-                  {lang === 'hi' ? 'दैनिक मंदिर चढ़ावा' : 'Daily Temple Offerings'}
-                </h2>
-                <p className="text-xs text-slate-600 m-0 mt-0.5">
-                  {lang === 'hi'
-                    ? 'अपने नाम और गोत्र से पवित्र गर्भगृह में दीप, तेल, फूल व भोग अर्पित करवाएं'
-                    : 'Offer sacred lamps, holy oil, flowers & bhog at the sanctum in your name and gotra'}
-                </p>
-              </div>
-              <div className="w-full sm:w-72">
-                <input
-                  type="search"
-                  className="w-full px-4 py-2 text-xs rounded-full border border-slate-200 bg-white outline-none focus:border-[#D9A441]"
-                  placeholder={lang === 'hi' ? 'मंदिर या देवता खोजें...' : 'Search temple or deity...'}
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                />
-              </div>
+            <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+              <SectionHeading align="left" eyebrow={hi ? 'दैनिक चढ़ावा' : 'Daily Chadhava'} title={hi ? 'दैनिक मंदिर चढ़ावा' : 'Daily temple offerings'} subtitle={hi ? 'अपने नाम और गोत्र से गर्भगृह में दीप, तेल, फूल व भोग अर्पित करवाएं' : 'Offer lamps, holy oil, flowers & bhog at the sanctum in your name and gotra'} className="text-center sm:text-left" />
+              <SearchBox value={query} onChange={setQuery} placeholder={hi ? 'मंदिर या देवता खोजें...' : 'Search temple or deity...'} className="w-full lg:w-80" />
             </div>
+            {presets.length === 0 ? (
+              <div className="mt-8"><Notice icon="search">{hi ? 'आपकी खोज से मेल खाता कोई मंदिर नहीं मिला।' : 'No temples matched your search.'}</Notice></div>
+            ) : (
+              <div className="mt-8 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3 lg:gap-6 xl:grid-cols-4">
+                {presets.map((item, i) => <ChadhavaPresetCard key={item.slug} item={item} lang={lang} index={i} />)}
+              </div>
+            )}
 
-            {/* Top 8 Holy Shrine Continuous Chadhava Presets */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
-              {CHADHAVA_PRESETS.filter((p) => {
-                if (!q) return true;
-                const searchScope = `${p.temple} ${p.temple_en || ''} ${p.deity} ${p.deity_en || ''} ${p.city} ${p.city_en || ''} ${p.offering} ${p.offering_en || ''}`.toLowerCase();
-                return searchScope.includes(q);
-              }).map((item) => (
-                <ChadhavaPresetCard key={item.slug} item={item} lang={lang} />
-              ))}
-            </div>
-
-            {/* Any scheduled chadhava events from backend */}
             {chadhavaEvents.length > 0 && (
-              <div className="mt-8">
-                <h3 className="font-serif text-base font-bold text-[#183C2B] mb-4">
-                  {lang === 'hi' ? 'आगामी विशेष चढ़ावा अनुष्ठान' : 'Upcoming Sacred Chadhava Events'}
-                </h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {chadhavaEvents.map((e) => (
-                    <PujaCard key={e.id} e={e} now={now} lang={lang} />
-                  ))}
+              <div className="mt-14">
+                <SectionHeading align="left" title={hi ? 'आगामी विशेष चढ़ावा अनुष्ठान' : 'Upcoming chadhava events'} />
+                <div className="mt-6 grid grid-cols-1 gap-5 min-[560px]:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+                  {chadhavaEvents.map((e, i) => <PujaCard key={e.id} e={e} now={now} lang={lang} index={i} />)}
                 </div>
               </div>
             )}
           </div>
         )}
 
-        {/* TAB 3: TEMPLES DIRECTORY */}
         {tab === 'temples' && (
           <div>
-            <div className="flex items-center justify-between gap-3 flex-wrap mb-6">
-              <div>
-                <h2 className="font-serif text-lg sm:text-xl font-bold text-[#183C2B] m-0">
-                  {lang === 'hi' ? 'पवित्र तीर्थ धाम' : 'Sacred Pilgrimage Temples'}
-                </h2>
-                <p className="text-xs text-slate-600 m-0 mt-0.5">
-                  {lang === 'hi'
-                    ? 'देशभर के प्रसिद्ध ज्योतिर्लिंग, शक्तिपीठ और ऐतिहासिक देवालय'
-                    : 'Renowned Jyotirlingas, Shaktipeeths and sacred sanctums across India'}
-                </p>
-              </div>
-              <div className="w-full sm:w-72">
-                <input
-                  type="search"
-                  className="w-full px-4 py-2 text-xs rounded-full border border-slate-200 bg-white outline-none focus:border-[#D9A441]"
-                  placeholder={lang === 'hi' ? 'मंदिर, देवता या शहर खोजें...' : 'Search temple, deity or city...'}
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                />
-              </div>
+            <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+              <SectionHeading align="left" eyebrow={hi ? 'तीर्थ दर्शन' : 'Holy temples'} title={hi ? 'पवित्र तीर्थ धाम' : 'Sacred pilgrimage temples'} subtitle={hi ? 'देशभर के प्रसिद्ध ज्योतिर्लिंग, शक्तिपीठ और ऐतिहासिक देवालय' : 'Renowned Jyotirlingas, Shaktipeeths and sacred sanctums across India'} className="text-center sm:text-left" />
+              <SearchBox value={query} onChange={setQuery} placeholder={hi ? 'मंदिर, देवता या शहर खोजें...' : 'Search temple, deity or city...'} className="w-full lg:w-80" />
             </div>
-
-            {temples.loading && !temples.data ? (
-              <p role="status" className="text-center text-xs text-slate-500 py-16">{lang === 'hi' ? 'लोड हो रहा है...' : 'Loading temples...'}</p>
-            ) : temples.error && !temples.data ? (
-              <Notice action={lang === 'hi' ? 'पुनः प्रयास करें' : 'Try Again'} onAction={temples.retry}>{temples.error.message}</Notice>
-            ) : shownTemples.length === 0 ? (
-              <Notice>{lang === 'hi' ? 'आपकी खोज से मेल खाता कोई मंदिर नहीं मिला।' : 'No temples matched your search.'}</Notice>
-            ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {shownTemples.map((t) => (
-                  <TempleCard key={t.id} t={t} lang={lang} from={tab === 'chadhava' ? 'chadhava' : 'puja'} />
-                ))}
-              </div>
-            )}
+            <div className="mt-8">
+              {temples.loading && !temples.data ? (
+                <Loading text={hi ? 'लोड हो रहा है...' : 'Loading temples...'} />
+              ) : temples.error && !temples.data ? (
+                <Notice action={hi ? 'पुनः प्रयास करें' : 'Try again'} onAction={temples.retry}>{temples.error.message}</Notice>
+              ) : shownTemples.length === 0 ? (
+                <Notice icon="search">{hi ? 'आपकी खोज से मेल खाता कोई मंदिर नहीं मिला।' : 'No temples matched your search.'}</Notice>
+              ) : (
+                <>
+                  <p className="m-0 mb-5 text-[14.5px] text-stone-500" aria-live="polite">{hi ? `${shownTemples.length} मंदिर` : `${shownTemples.length} temples`}</p>
+                  <div className={grid}>
+                    {shownTemples.map((t, i) => <TempleCard key={t.id} t={t} lang={lang} from="puja" index={i} />)}
+                  </div>
+                </>
+              )}
+            </div>
           </div>
         )}
 
-        {/* TAB 4: MY BOOKINGS */}
-        {tab === 'mine' && <MyBookings lang={lang} />}
+        {tab === 'mine' && (
+          <div>
+            <SectionHeading flank title={hi ? 'मेरी सेवा' : 'My bookings'} subtitle={hi ? 'आपकी बुकिंग, स्थिति और वीडियो प्रमाण' : 'Your bookings, their status and video proof'} className="mb-8" />
+            <MyBookings lang={lang} />
+          </div>
+        )}
       </main>
     </div>
   );

@@ -10,18 +10,7 @@ h1 .text-\[\#B45309\], h2 .text-\[\#B45309\], h3 .text-\[\#B45309\] { color: var
 .mt-today__title em { color: var(--brand-highlight); font-style: normal; font-weight: 800; }
 
 /* ---------------------------------------------------------------- type floor: nothing below 12px */
-:where(.app-page-view, #site-global-footer, #site-navbar) :is(small, figcaption),
-[class*="text-[10px]"], [class*="text-[10px]"] *, [class*="text-[11px]"], [class*="text-[11px]"] *,
-.hero-astrologer-centerpiece .absolute,
-.ac2-title, .ac2-badge, .ac2-chip, .ac2-status span,
-.directory-eyebrow, .directory-badge, .directory-title-row span,
-.mandir-hero__eyebrow, .mandir-hero__count, .shop-hero__badge,
-.mt-today__badge, .mt-today__meta, .mt-today__meta strong, .mt-today__label, .mt-today__items li, .mt-today__special span,
-.mp-head p, .mp-body p, .mp-body .shop-card__eyebrow, .shop-card__eyebrow, .shop-card__location, .shop-off, .shop-price small, .shop-stars span,
-.shop-btn, .shop-btn span, .exp-compare-toggle,
-.gs-eyebrow, .gs-hero-name, .gs-hero-caption, .gs-section-kicker, .gs-hint, .gs-illustration figcaption,
-.tp-fact small, .tp-quiet,
-.directory-expert-row b, .directory-expert-row span, .gs-donation-summary span, .gs-donation-summary b { font-size: max(.75rem, 12px) !important; }
+:where(.app-page-view) :is(small, figcaption), [class*="text-[10px]"], [class*="text-[10px]"] *, [class*="text-[11px]"], [class*="text-[11px]"] *, .hero-astrologer-centerpiece .absolute, .ac2-title, .ac2-badge, .ac2-chip, .ac2-status span, .directory-eyebrow, .directory-badge, .directory-title-row span, .mandir-hero__eyebrow, .mandir-hero__count, .shop-hero__badge, .mt-today__badge, .mt-today__meta, .mt-today__meta strong, .mt-today__label, .mt-today__items li, .mt-today__special span, .mp-head p, .mp-body p, .mp-body .shop-card__eyebrow, .shop-card__eyebrow, .shop-card__location, .shop-off, .shop-price small, .shop-stars span, .shop-btn, .shop-btn span, .exp-compare-toggle, .gs-eyebrow, .gs-hero-name, .gs-hero-caption, .gs-section-kicker, .gs-hint, .gs-illustration figcaption, .tp-fact small, .tp-quiet, .directory-expert-row b, .directory-expert-row span, .gs-donation-summary span, .gs-donation-summary b { font-size: max(13.5px, 13.5px) !important; }
 
 /* ---------------------------------------------------------------- text contrast (light) */
 .journey-eyebrow { color: var(--color-gold-dark); }
@@ -116,9 +105,7 @@ html[data-theme="dark"] .mandir-today .mt-today__title em { color: #cdb6ff; }
 
 /* ---------------------------------------------------------------- responsive: readable text and tappable controls
    (older mobile rules shrank some labels below 12px and left small hit areas) */
-.trust-stat-label, .quick-action-card p, .ac2-muted, .ac2-facts, .ac2-price span, .directory-trust-grid p, .directory-trust-grid p b,
-.shop-trust p, .shop-trust p b, .directory-recommendations-note, .mt-today__lead, .mt-today__lead b, .gs-hero-copy .gs-btn, .pf-eyebrow,
-h3.font-bold.text-xs span { font-size: max(.75rem, 12px) !important; }
+.trust-stat-label, .quick-action-card p, .ac2-muted, .ac2-facts, .ac2-price span, .directory-trust-grid p, .directory-trust-grid p b, .shop-trust p, .shop-trust p b, .directory-recommendations-note, .mt-today__lead, .mt-today__lead b, .gs-hero-copy .gs-btn, .pf-eyebrow, h3.font-bold.text-xs span { font-size: max(13.5px, 13.5px) !important; }
 input[type="checkbox"], input[type="radio"] { accent-color: var(--brand-primary); }
 @media (max-width: 768px) {
   .ac2-heart, .shop-card__heart { min-width: 36px; min-height: 36px; }
@@ -131,13 +118,9 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--brand-primary)
 }
 
 /* home page labels: an id-level selector is needed to beat the older .trust-stats-section mobile rules */
-#view-home .trust-stats-section .trust-stat-label, #view-home .quick-action-card p, #view-home [class*="text-[11px]"], #view-home [class*="text-[10px]"] { font-size: 12px !important; }
+#view-home .trust-stats-section .trust-stat-label, #view-home .quick-action-card p, #view-home [class*="text-[11px]"], #view-home [class*="text-[10px]"] { font-size: 13.5px !important; }
 
 /* modal close buttons: a real tap target, not just the width of the cross glyph */
 .modal-close, .btn-icon.modal-close { min-width: 40px; min-height: 40px; display: inline-flex; align-items: center; justify-content: center; }
 
 /* install / "new version" prompt: above the bottom tab bar and any sticky buy/booking bar, never hidden behind them */
-@media (max-width: 768px) {
-  body.pm-has-tabbar .pf-install { bottom: calc(var(--mobile-tabbar-space, 72px) + 8px); z-index: 7100; }
-  body.pm-has-tabbar .pf-offline { z-index: 7100; }
-}

@@ -2,6 +2,8 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useLang } from '../BhaktiPage/lang.js';
+import Icon from '../../components/ui/Icon.jsx';
+import ZodiacChakra from '../../components/ui/ZodiacChakra.jsx';
 
 export default function UnifiedAdminPage() {
   const { currentUser } = useAuth();
@@ -18,6 +20,20 @@ export default function UnifiedAdminPage() {
   const [adminPasskey, setAdminPasskey] = useState('');
   const [unlockError, setUnlockError] = useState('');
   const [unlocking, setUnlocking] = useState(false);
+  // Sign-in is checked on the server against .env (ADMIN_SECRET_KEY, or ADMIN_EMAIL + ADMIN_PASSWORD).
+  const [signInMethod, setSignInMethod] = useState('key'); // key | email
+  const [signInOptions, setSignInOptions] = useState({ key: true, email: false });
+  const [adminEmail, setAdminEmail] = useState('');
+  const [adminPassword, setAdminPassword] = useState('');
+  const [showSecret, setShowSecret] = useState(false);
+
+  useEffect(() => {
+    fetch('/api/v1/admin-auth/options').then((r) => (r.ok ? r.json() : null)).then((d) => {
+      if (!d) return;
+      setSignInOptions(d);
+      if (!d.key && d.email) setSignInMethod('email');
+    }).catch(() => {});
+  }, []);
 
   useEffect(() => {
     if (currentUser?.role === 'admin') {
@@ -34,10 +50,8 @@ export default function UnifiedAdminPage() {
   const getHeaders = useCallback(() => {
     const token = localStorage.getItem('astro_access_token');
     const customKey = sessionStorage.getItem('astro_admin_custom_key');
-    const headers = {
-      'Content-Type': 'application/json',
-      'x-admin-key': customKey || 'astro-jyotish-admin-secret',
-    };
+    const headers = { 'Content-Type': 'application/json' };
+    if (customKey) headers['x-admin-key'] = customKey;
     if (token) {
       headers['Authorization'] = `Bearer ${token}`;
     }
@@ -49,30 +63,24 @@ export default function UnifiedAdminPage() {
     setUnlockError('');
     setUnlocking(true);
     try {
-      const trimmed = adminPasskey.trim();
-      if (trimmed === 'astro-jyotish-admin-secret' || trimmed === 'admin123' || trimmed === '1008') {
+      const byKey = signInMethod === 'key';
+      const res = await fetch(byKey ? '/api/v1/admin-auth/key' : '/api/v1/admin-auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(byKey ? { key: adminPasskey.trim() } : { email: adminEmail.trim(), password: adminPassword }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.admin_key) {
         sessionStorage.setItem('astro_admin_unlocked', 'true');
-        sessionStorage.setItem('astro_admin_custom_key', 'astro-jyotish-admin-secret');
+        sessionStorage.setItem('astro_admin_custom_key', data.admin_key);
+        setAdminPasskey(''); setAdminPassword('');
         setAdminUnlocked(true);
         showToast(isHi ? 'व्यवस्थापक प्रमाणीकरण सफल!' : 'Admin access granted!');
       } else {
-        const res = await fetch('/api/v1/wallet/admin/users', {
-          headers: {
-            'Content-Type': 'application/json',
-            'x-admin-key': trimmed,
-          }
-        });
-        if (res.ok) {
-          sessionStorage.setItem('astro_admin_unlocked', 'true');
-          sessionStorage.setItem('astro_admin_custom_key', trimmed);
-          setAdminUnlocked(true);
-          showToast(isHi ? 'व्यवस्थापक प्रमाणीकरण सफल!' : 'Admin access granted!');
-        } else {
-          setUnlockError(isHi ? 'अमान्य एडमिन पासकी! कृपया सही क्रेडेंशियल दर्ज करें।' : 'Invalid Admin Passkey. Please try again.');
-        }
+        setUnlockError(typeof data.detail === 'string' ? data.detail : (isHi ? 'साइन इन नहीं हो सका। कृपया दोबारा प्रयास करें।' : 'Sign-in failed. Please try again.'));
       }
     } catch {
-      setUnlockError(isHi ? 'प्रमाणीकरण त्रुटि' : 'Authentication error');
+      setUnlockError(isHi ? 'सर्वर से संपर्क नहीं हो सका।' : 'Could not reach the server. Please try again.');
     } finally {
       setUnlocking(false);
     }
@@ -80,69 +88,114 @@ export default function UnifiedAdminPage() {
 
   const handleLockAdmin = () => {
     sessionStorage.removeItem('astro_admin_unlocked');
+    sessionStorage.removeItem('astro_admin_custom_key');
     setAdminUnlocked(false);
     showToast(isHi ? 'एडमिन पैनल सुरक्षित रूप से लॉक कर दिया गया।' : 'Admin panel locked.');
   };
 
   // If unauthorized, show strict Admin Lock Screen
   if (!adminUnlocked) {
+    const byKey = signInMethod === 'key';
+    const methodOff = byKey ? !signInOptions.key : !signInOptions.email;
+    const field = 'flex h-12 items-center gap-2.5 rounded-2xl bg-[#FBF8EF] pl-4 pr-1.5 ring-1 ring-inset ring-[#E7DFC9] transition focus-within:bg-white focus-within:ring-2 focus-within:ring-[#6DB032]';
+    const input = 'h-full min-w-0 flex-1 border-0 bg-transparent text-[15.5px] text-[#183C2B] outline-none placeholder:text-stone-400 focus-visible:!outline-none';
     return (
-      <div className="min-h-screen bg-[#FAF9F2] flex items-center justify-center p-4">
-        <div className="w-full max-w-md p-8 rounded-3xl bg-white border-2 border-[#C49A3A] shadow-2xl text-center space-y-6">
-          <div className="w-16 h-16 mx-auto rounded-full bg-gradient-to-br from-[#164B32] to-[#103B29] text-[#FFFDF5] font-serif text-3xl font-bold flex items-center justify-center border-2 border-[#C49A3A] shadow-lg">
-            ॐ
-          </div>
-          <div>
-            <span className="px-3 py-1 rounded-full bg-[#164B32]/10 text-[#164B32] text-[11px] font-extrabold uppercase tracking-widest border border-[#164B32]/20">
-              🔒 {isHi ? 'व्यवस्थापक सुरक्षा द्वार' : 'Restricted Admin Access'}
+      <div className="ui-v2 relative isolate flex min-h-[calc(100vh-120px)] items-center justify-center overflow-hidden px-4 py-10 sm:py-14 [@media(max-height:520px)]:py-6">
+        <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(60%_70%_at_50%_0%,#F4EFDB,transparent_70%),radial-gradient(50%_60%_at_0%_100%,#E8EFDA,transparent_70%)]" />
+        <ZodiacChakra className="pointer-events-none absolute left-1/2 top-1/2 -z-10 h-[680px] w-[680px] -translate-x-1/2 -translate-y-1/2 text-[#C9963A]/[0.09] motion-safe:animate-[spin_200s_linear_infinite]" />
+
+        <div className="w-full max-w-[440px] overflow-hidden rounded-[28px] bg-white shadow-[0_40px_90px_-45px_rgba(18,48,9,0.6)] ring-1 ring-[#EBD9A6] motion-safe:animate-[popIn_0.4s_cubic-bezier(0.22,1,0.36,1)_both]">
+          {/* header */}
+          <div className="relative overflow-hidden bg-[radial-gradient(120%_140%_at_15%_0%,#2F6B1A,#123009)] px-7 pb-7 pt-8 text-center [@media(max-height:520px)]:pb-5 [@media(max-height:520px)]:pt-5">
+            <ZodiacChakra className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 text-[#F3D68A]/15" />
+            <span className="relative mx-auto flex h-16 w-16 [@media(max-height:520px)]:hidden items-center justify-center rounded-2xl bg-[linear-gradient(160deg,#F7E2A4,#D9A441)] text-[#173F18] shadow-[0_14px_28px_-12px_rgba(217,164,65,0.9)] ring-4 ring-white/15">
+              <Icon name="shield" className="h-8 w-8" strokeWidth={1.8} />
             </span>
-            <h1 className="font-serif text-2xl font-bold text-[#164B32] mt-3">
-              {isHi ? 'प्रमाणीकरण आवश्यक है' : 'Admin Login Required'}
-            </h1>
-            <p className="text-xs text-slate-600 mt-2 leading-relaxed">
-              {isHi
-                ? 'यह पृष्ठ केवल एस्ट्रो ज्योतिष के अधिकृत व्यवस्थापकों के लिए है। आगे बढ़ने के लिए कृपया मास्टर एडमिन की अथवा पिन दर्ज करें।'
-                : 'This portal is restricted to authorized administrators. Please enter your admin master passkey to continue.'}
+            <p className="relative m-0 mt-4 inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-white/10 px-3 py-1 text-[11.5px] font-bold uppercase tracking-[0.08em] min-[400px]:text-[12.5px] min-[400px]:tracking-[0.14em] text-[#F3D68A] ring-1 ring-inset ring-white/15">
+              <Icon name="lock" className="h-3.5 w-3.5" strokeWidth={2.2} />{isHi ? 'केवल व्यवस्थापक' : 'Restricted admin access'}
             </p>
+            <h1 className="relative !m-0 !mt-3 !font-serif !text-[27px] !font-bold !leading-tight !text-white">{isHi ? 'एडमिन साइन इन' : 'Admin sign in'}</h1>
+            <p className="relative m-0 mt-1.5 text-[14.5px] leading-relaxed !text-white/75 [@media(max-height:520px)]:hidden">{isHi ? 'डैशबोर्ड खोलने के लिए अपनी पहचान सत्यापित करें।' : 'Verify who you are to open the dashboard.'}</p>
           </div>
 
-          <form onSubmit={handleUnlockAdmin} className="space-y-4 text-left">
-            <div>
-              <label className="block text-xs font-bold text-[#164B32] mb-1">
-                {isHi ? 'एडमिन सुरक्षा पासकी (Master Secret Key):' : 'Admin Passkey / Secret Key:'}
-              </label>
-              <input
-                type="password"
-                required
-                placeholder="astro-jyotish-admin-secret"
-                value={adminPasskey}
-                onChange={(e) => setAdminPasskey(e.target.value)}
-                className="w-full p-3 rounded-xl border border-slate-300 text-xs outline-none focus:border-[#C49A3A] font-mono"
-              />
+          <div className="px-6 pb-6 pt-5 sm:px-7">
+            {/* method switch */}
+            <div className="grid grid-cols-2 gap-1 rounded-full bg-[#F4EEDC] p-1 ring-1 ring-inset ring-[#E7DFC9]" role="tablist" aria-label={isHi ? 'साइन इन तरीका' : 'Sign-in method'}>
+              {[['key', isHi ? 'सीक्रेट की' : 'Secret key', null, 'lock'], ['email', isHi ? 'ईमेल व पासवर्ड' : 'Email & password', isHi ? 'ईमेल' : 'Email', 'mail']].map(([id, label, short, icon]) => {
+                const on = signInMethod === id;
+                return (
+                  <button key={id} type="button" role="tab" aria-selected={on} onClick={() => { setSignInMethod(id); setUnlockError(''); setShowSecret(false); }}
+                    className={`flex h-11 cursor-pointer items-center justify-center gap-2 rounded-full border-0 text-[14.5px] font-bold transition ${on ? 'bg-white text-[#123009] shadow-[0_6px_16px_-10px_rgba(24,62,17,0.6)]' : 'bg-transparent text-stone-500 hover:text-[#2F6B1A]'}`}>
+                    <Icon name={icon} className={`h-4 w-4 shrink-0 ${on ? 'text-[#4C8008]' : ''}`} strokeWidth={2.1} />
+                    {short ? <><span className="sm:hidden">{short}</span><span className="hidden sm:inline">{label}</span></> : label}
+                  </button>
+                );
+              })}
             </div>
 
-            {unlockError && (
-              <p className="text-xs text-rose-600 font-bold bg-rose-50 p-2.5 rounded-lg border border-rose-200">
-                ⚠️ {unlockError}
-              </p>
-            )}
+            <form onSubmit={handleUnlockAdmin} className="mt-5 space-y-4 text-left" autoComplete="on">
+              {byKey ? (
+                <div>
+                  <label htmlFor="admin-key" className="mb-1.5 block text-[14px] font-bold text-[#183C2B]">{isHi ? 'मास्टर सीक्रेट की' : 'Master secret key'}</label>
+                  <div className={field}>
+                    <Icon name="lock" className="h-[18px] w-[18px] shrink-0 text-[#4C8008]" strokeWidth={2} />
+                    <input id="admin-key" type={showSecret ? 'text' : 'password'} required autoComplete="current-password" spellCheck={false}
+                      placeholder={isHi ? 'सीक्रेट की दर्ज करें' : 'Enter secret key'} value={adminPasskey} onChange={(e) => setAdminPasskey(e.target.value)} className={`${input} ${adminPasskey ? 'font-mono' : ''}`} />
+                    <button type="button" onClick={() => setShowSecret(!showSecret)} aria-label={showSecret ? 'Hide' : 'Show'} className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-xl border-0 bg-transparent text-stone-400 hover:bg-[#F4EEDC] hover:text-[#2F6B1A]">
+                      <Icon name={showSecret ? 'eyeOff' : 'eye'} className="h-[18px] w-[18px]" strokeWidth={2} />
+                    </button>
+                  </div>
+                  {!signInOptions.key && <p className="m-0 mt-2 text-[13px] text-amber-800">{isHi ? 'सीक्रेट की से साइन इन बंद है। .env में ADMIN_SECRET_KEY जोड़ें।' : 'Secret-key sign-in is off. Add ADMIN_SECRET_KEY to .env.'}</p>}
+                </div>
+              ) : (
+                <>
+                  <div>
+                    <label htmlFor="admin-email" className="mb-1.5 block text-[14px] font-bold text-[#183C2B]">{isHi ? 'ईमेल' : 'Email'}</label>
+                    <div className={field}>
+                      <Icon name="mail" className="h-[18px] w-[18px] shrink-0 text-[#4C8008]" strokeWidth={2} />
+                      <input id="admin-email" type="email" required autoComplete="username" placeholder="admin@yourdomain.com" value={adminEmail} onChange={(e) => setAdminEmail(e.target.value)} className={input} />
+                    </div>
+                  </div>
+                  <div>
+                    <label htmlFor="admin-password" className="mb-1.5 block text-[14px] font-bold text-[#183C2B]">{isHi ? 'पासवर्ड' : 'Password'}</label>
+                    <div className={field}>
+                      <Icon name="lock" className="h-[18px] w-[18px] shrink-0 text-[#4C8008]" strokeWidth={2} />
+                      <input id="admin-password" type={showSecret ? 'text' : 'password'} required autoComplete="current-password" placeholder={isHi ? 'अपना पासवर्ड' : 'Your password'} value={adminPassword} onChange={(e) => setAdminPassword(e.target.value)} className={input} />
+                      <button type="button" onClick={() => setShowSecret(!showSecret)} aria-label={showSecret ? 'Hide password' : 'Show password'} className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-xl border-0 bg-transparent text-stone-400 hover:bg-[#F4EEDC] hover:text-[#2F6B1A]">
+                        <Icon name={showSecret ? 'eyeOff' : 'eye'} className="h-[18px] w-[18px]" strokeWidth={2} />
+                      </button>
+                    </div>
+                  </div>
+                  {!signInOptions.email && (
+                    <p className="m-0 flex items-start gap-2 rounded-2xl bg-amber-50 px-3.5 py-2.5 text-[13.5px] leading-snug text-amber-900 ring-1 ring-inset ring-amber-200">
+                      <Icon name="alert" className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={2} />
+                      {isHi ? 'ईमेल साइन इन अभी चालू नहीं है। .env में ADMIN_EMAIL और ADMIN_PASSWORD जोड़कर सर्वर दोबारा चालू करें।' : 'Email sign-in is not set up yet. Add ADMIN_EMAIL and ADMIN_PASSWORD to .env and restart the server.'}
+                    </p>
+                  )}
+                </>
+              )}
 
-            <button
-              type="submit"
-              disabled={unlocking}
-              className="w-full py-3 rounded-xl bg-gradient-to-r from-[#C49A3A] to-[#C49A3A] hover:brightness-110 text-[#164B32] text-xs font-extrabold cursor-pointer border-0 shadow-md uppercase tracking-wider"
-            >
-              {unlocking ? (isHi ? 'सत्यापन हो रहा है...' : 'Verifying...') : (isHi ? '🔓 एडमिन पैनल खोलें' : 'Unlock Dashboard')}
-            </button>
-          </form>
+              {unlockError && (
+                <p role="alert" className="m-0 flex items-start gap-2 rounded-2xl bg-rose-50 px-3.5 py-2.5 text-[14px] font-semibold text-rose-700 ring-1 ring-inset ring-rose-200">
+                  <Icon name="alert" className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={2.2} />{unlockError}
+                </p>
+              )}
 
-          <div className="pt-4 border-t border-slate-100 flex items-center justify-between text-xs">
-            <Link to="/login?redirect=/admin" className="text-[#164B32] font-bold hover:underline">
-              👤 {isHi ? 'यूजर लॉगिन' : 'User Login'}
-            </Link>
-            <Link to="/" className="text-slate-500 hover:text-[#164B32]">
-              🏠 {isHi ? 'लाइव साइट पर लौटें' : 'Return to Site'}
-            </Link>
+              <button type="submit" disabled={unlocking || methodOff}
+                className="group flex h-[52px] w-full cursor-pointer items-center justify-center gap-2 rounded-full border-0 bg-[linear-gradient(180deg,#4F9A1E,#2F6B1A)] text-[15.5px] font-bold text-white shadow-[0_14px_26px_-14px_rgba(47,107,26,0.95)] transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0">
+                <Icon name="lock" className="h-[18px] w-[18px]" strokeWidth={2.2} />
+                {methodOff ? (isHi ? 'अभी सेट नहीं है' : 'Not set up yet') : unlocking ? (isHi ? 'सत्यापन हो रहा है…' : 'Verifying…') : (isHi ? 'डैशबोर्ड खोलें' : 'Unlock dashboard')}
+              </button>
+            </form>
+
+            <div className="mt-5 flex items-center justify-between border-t border-dashed border-[#E7DFC9] pt-4 text-[14px]">
+              <Link to="/login?redirect=/admin" className="inline-flex items-center gap-1.5 font-semibold text-[#2F6B1A] hover:text-[#123009]">
+                <Icon name="user" className="h-4 w-4" strokeWidth={2} />{isHi ? 'यूज़र लॉगिन' : 'User login'}
+              </Link>
+              <Link to="/" className="inline-flex items-center gap-1.5 text-stone-500 hover:text-[#2F6B1A]">
+                <Icon name="home" className="h-4 w-4" strokeWidth={2} />{isHi ? 'साइट पर लौटें' : 'Back to site'}
+              </Link>
+            </div>
           </div>
         </div>
       </div>
@@ -198,7 +251,7 @@ export default function UnifiedAdminPage() {
                     borderColor: 'rgba(212, 175, 55, 0.45)',
                     color: '#FFFDF5',
                   }}
-                  className="px-3 py-0.5 rounded-full border text-[11px] font-extrabold uppercase tracking-widest"
+                  className="px-3 py-0.5 rounded-full border text-[12.5px] font-extrabold uppercase tracking-widest"
                 >
                   ⚡ {isHi ? 'मास्टर एडमिन कंट्रोल पैनल' : 'Master Control Dashboard'}
                 </span>
@@ -230,15 +283,15 @@ export default function UnifiedAdminPage() {
               >
                 <div>
                   <strong className="block text-base font-extrabold text-[#FFFDF5]">39</strong>
-                  <span className="text-[10px] text-white/90 font-semibold">{isHi ? 'ज्योतिषी' : 'Astrologers'}</span>
+                  <span className="text-[11.5px] text-white/90 font-semibold">{isHi ? 'ज्योतिषी' : 'Astrologers'}</span>
                 </div>
                 <div className="border-x border-white/20 px-3">
                   <strong className="block text-base font-extrabold text-[#FFFDF5]">29</strong>
-                  <span className="text-[10px] text-white/90 font-semibold">{isHi ? 'तीर्थ धाम' : 'Temples'}</span>
+                  <span className="text-[11.5px] text-white/90 font-semibold">{isHi ? 'तीर्थ धाम' : 'Temples'}</span>
                 </div>
                 <div>
                   <strong className="block text-base font-extrabold text-[#FFFDF5]">12</strong>
-                  <span className="text-[10px] text-white/90 font-semibold">{isHi ? 'सिद्ध उत्पाद' : 'Mall Items'}</span>
+                  <span className="text-[11.5px] text-white/90 font-semibold">{isHi ? 'सिद्ध उत्पाद' : 'Mall Items'}</span>
                 </div>
               </div>
 
@@ -447,7 +500,7 @@ function BhaktiAudioTab({ getHeaders, showToast, isHi }) {
             <span>➕</span>
             <span>{isHi ? 'नया भजन रेडियो ऑडियो ट्रैक जोड़ें' : 'Add New Bhajan Radio Audio Track'}</span>
           </strong>
-          <span className="text-[11px] font-semibold text-[#8C4A28] bg-[#FFFDF5]/40 px-2.5 py-0.5 rounded-full border border-[#C49A3A]/30">
+          <span className="text-[12.5px] font-semibold text-[#8C4A28] bg-[#FFFDF5]/40 px-2.5 py-0.5 rounded-full border border-[#C49A3A]/30">
             {isHi ? 'ऑडियो स्ट्रीमिंग' : 'Audio Streaming'}
           </span>
         </div>
@@ -526,7 +579,7 @@ function BhaktiAudioTab({ getHeaders, showToast, isHi }) {
         </div>
 
         <div className="flex items-center justify-between pt-2">
-          <p className="text-[11px] text-slate-500">
+          <p className="text-[12.5px] text-slate-500">
             ℹ️ {isHi ? 'यह ट्रैक सीधे भक्ति रेडियो और संबंधित देव पृष्ठ पर उपलब्ध हो जाएगा।' : 'This audio track immediately streams on Bhajan Radio & Bhakti players.'}
           </p>
           <button
@@ -596,12 +649,12 @@ function BhaktiAudioTab({ getHeaders, showToast, isHi }) {
               <tbody className="divide-y divide-[#DDEBD5]">
                 {tracks.map((t, idx) => (
                   <tr key={t.id || idx} className="hover:bg-[#FFFDF5] transition-colors">
-                    <td className="py-3 px-4 font-mono text-slate-400 text-[11px]">{idx + 1}</td>
+                    <td className="py-3 px-4 font-mono text-slate-400 text-[12.5px]">{idx + 1}</td>
                     <td className="py-3 px-4 font-semibold text-[#183C2B] max-w-xs truncate">
                       {t.title}
                     </td>
                     <td className="py-3 px-4">
-                      <span className="px-2 py-0.5 rounded-full bg-[#FAF9F2] text-[#8C4A28] font-bold text-[10px] border border-[#DDEBD5]">
+                      <span className="px-2 py-0.5 rounded-full bg-[#FAF9F2] text-[#8C4A28] font-bold text-[11.5px] border border-[#DDEBD5]">
                         {t.category || 'bhajan'}
                       </span>
                     </td>
@@ -611,7 +664,7 @@ function BhaktiAudioTab({ getHeaders, showToast, isHi }) {
                         <button
                           type="button"
                           onClick={() => setPreviewVid(t.youtube_id)}
-                          className="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 text-[11px] font-bold border border-amber-300 cursor-pointer"
+                          className="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 text-[12.5px] font-bold border border-amber-300 cursor-pointer"
                         >
                           ▶️ {isHi ? 'सुनें' : 'Listen'}
                         </button>
@@ -619,7 +672,7 @@ function BhaktiAudioTab({ getHeaders, showToast, isHi }) {
                       <button
                         type="button"
                         onClick={() => handleDeleteTrack(t.id, t.title)}
-                        className="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-bold border border-rose-300 cursor-pointer"
+                        className="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-[12.5px] font-bold border border-rose-300 cursor-pointer"
                       >
                         🗑️ {isHi ? 'हटाएं' : 'Delete'}
                       </button>
@@ -826,7 +879,7 @@ function AstrologersTab({ getHeaders, showToast, isHi }) {
                       )}
                       <div>
                         <strong className="block text-slate-900 font-bold">{a.name}</strong>
-                        <span className="text-[11px] text-slate-400">
+                        <span className="text-[12.5px] text-slate-400">
                           {a.experience_years ? `${a.experience_years} yrs exp` : 'Certified Acharya'}
                         </span>
                       </div>
@@ -843,7 +896,7 @@ function AstrologersTab({ getHeaders, showToast, isHi }) {
                       <button
                         type="button"
                         onClick={() => handleUpdateAvailability(a.id, 'online')}
-                        className={`px-2 py-0.5 rounded-md text-[10px] font-bold cursor-pointer border ${
+                        className={`px-2 py-0.5 rounded-md text-[11.5px] font-bold cursor-pointer border ${
                           a.availability === 'online'
                             ? 'bg-emerald-600 text-white border-emerald-600'
                             : 'bg-white text-slate-600 border-slate-300'
@@ -854,7 +907,7 @@ function AstrologersTab({ getHeaders, showToast, isHi }) {
                       <button
                         type="button"
                         onClick={() => handleUpdateAvailability(a.id, 'busy')}
-                        className={`px-2 py-0.5 rounded-md text-[10px] font-bold cursor-pointer border ${
+                        className={`px-2 py-0.5 rounded-md text-[11.5px] font-bold cursor-pointer border ${
                           a.availability === 'busy'
                             ? 'bg-amber-500 text-white border-amber-500'
                             : 'bg-white text-slate-600 border-slate-300'
@@ -865,7 +918,7 @@ function AstrologersTab({ getHeaders, showToast, isHi }) {
                       <button
                         type="button"
                         onClick={() => handleUpdateAvailability(a.id, 'offline')}
-                        className={`px-2 py-0.5 rounded-md text-[10px] font-bold cursor-pointer border ${
+                        className={`px-2 py-0.5 rounded-md text-[11.5px] font-bold cursor-pointer border ${
                           a.availability === 'offline'
                             ? 'bg-slate-500 text-white border-slate-500'
                             : 'bg-white text-slate-600 border-slate-300'
@@ -1316,7 +1369,7 @@ function MandirTab({ getHeaders, showToast, isHi }) {
                     </td>
                     <td className="py-3 px-4">
                       <span
-                        className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
+                        className={`px-2.5 py-0.5 rounded-full text-[11.5px] font-bold ${
                           b.status === 'COMPLETED'
                             ? 'bg-emerald-100 text-emerald-800'
                             : b.status === 'CONFIRMED'
@@ -1331,7 +1384,7 @@ function MandirTab({ getHeaders, showToast, isHi }) {
                       <button
                         type="button"
                         onClick={() => handleUpdateStatus(b.id, 'COMPLETED')}
-                        className="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 text-[11px] font-bold cursor-pointer"
+                        className="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 text-[12.5px] font-bold cursor-pointer"
                       >
                         ✓ {isHi ? 'पूजा सम्पन्न' : 'Mark Completed'}
                       </button>
@@ -1360,10 +1413,10 @@ function MandirTab({ getHeaders, showToast, isHi }) {
             <tbody className="divide-y divide-[#DDEBD5]">
               {temples.map((t, idx) => (
                 <tr key={t.id || idx} className="hover:bg-[#FFFDF5] transition-colors">
-                  <td className="py-3 px-4 font-mono text-slate-400 text-[11px]">{idx + 1}</td>
+                  <td className="py-3 px-4 font-mono text-slate-400 text-[12.5px]">{idx + 1}</td>
                   <td className="py-3 px-4">
                     <strong className="block text-[#183C2B] font-bold">{t.name}</strong>
-                    <span className="text-[11px] text-slate-400">{t.slug}</span>
+                    <span className="text-[12.5px] text-slate-400">{t.slug}</span>
                   </td>
                   <td className="py-3 px-4 text-[#8C4A28] font-semibold">
                     {t.deity || 'Bhagwan'}
@@ -1372,12 +1425,12 @@ function MandirTab({ getHeaders, showToast, isHi }) {
                     {t.city ? `${t.city}, ${t.state}` : t.state}
                   </td>
                   <td className="py-3 px-4">
-                    <span className="px-2 py-0.5 rounded-full bg-amber-50 text-amber-900 font-bold text-[10px] border border-amber-200">
+                    <span className="px-2 py-0.5 rounded-full bg-amber-50 text-amber-900 font-bold text-[11.5px] border border-amber-200">
                       ₹{t.starting_price || 101} से शुरू
                     </span>
                   </td>
                   <td className="py-3 px-4">
-                    <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 font-bold text-[10px] border border-emerald-300">
+                    <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 font-bold text-[11.5px] border border-emerald-300">
                       {t.live_status || 'बुकिंग सक्रिय'}
                     </span>
                   </td>
@@ -1396,7 +1449,7 @@ function MandirTab({ getHeaders, showToast, isHi }) {
                           live_status: t.live_status || 'बुकिंग सक्रिय',
                         });
                       }}
-                      className="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 text-[11px] font-bold cursor-pointer"
+                      className="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 text-[12.5px] font-bold cursor-pointer"
                     >
                       ✏️ {isHi ? 'संपादित करें' : 'Edit'}
                     </button>
@@ -1414,8 +1467,24 @@ function MandirTab({ getHeaders, showToast, isHi }) {
 // =========================================================================
 // TAB 4: ASTRO MALL STORE, PRODUCTS & ORDERS (100% BULLETPROOF)
 // =========================================================================
+// Stock levels: the same "low" line (5 or fewer) the shop summary uses on the server.
+const LOW_STOCK = 5;
+const stockLevel = (n) => (Number(n) <= 0 ? 'out' : Number(n) <= LOW_STOCK ? 'low' : 'in');
+const STOCK_STYLE = {
+  out: 'bg-rose-50 text-rose-700 border-rose-200',
+  low: 'bg-amber-50 text-amber-800 border-amber-300',
+  in: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+};
+const CERT_STYLE = {
+  VERIFIED: ['Lab certified', 'लैब प्रमाणित', 'bg-emerald-50 text-emerald-700 border-emerald-200'],
+  PENDING: ['Certificate pending', 'प्रमाणपत्र लंबित', 'bg-amber-50 text-amber-800 border-amber-300'],
+  REJECTED: ['Certificate rejected', 'प्रमाणपत्र अस्वीकृत', 'bg-rose-50 text-rose-700 border-rose-200'],
+  NONE: ['No certificate', 'प्रमाणपत्र नहीं', 'bg-slate-50 text-slate-500 border-slate-200'],
+};
+
 function AstroMallTab({ getHeaders, showToast, isHi }) {
   const [subTab, setSubTab] = useState('products'); // 'products' | 'orders'
+  const [stockFilter, setStockFilter] = useState('all'); // all | in | low | out
   const [products, setProducts] = useState([]);
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -1438,10 +1507,11 @@ function AstroMallTab({ getHeaders, showToast, isHi }) {
   const fetchMallData = useCallback(async () => {
     setLoading(true);
     try {
-      const [pRes, oRes] = await Promise.all([
-        fetch('/api/v1/marketplace/products'),
+      const [adminRes, oRes] = await Promise.all([
+        fetch('/api/v1/marketplace/admin/products', { headers: getHeaders() }),
         fetch('/api/v1/marketplace/admin/orders', { headers: getHeaders() })
       ]);
+      const pRes = adminRes.ok ? adminRes : await fetch('/api/v1/marketplace/products');
 
       if (pRes.ok) {
         const pData = await pRes.json();
@@ -1805,6 +1875,24 @@ function AstroMallTab({ getHeaders, showToast, isHi }) {
         products.length === 0 ? (
           <p className="text-xs text-slate-400 py-8 text-center">{isHi ? 'कोई उत्पाद नहीं मिला।' : 'No products found.'}</p>
         ) : (
+          <div className="space-y-3">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4" role="group" aria-label={isHi ? 'स्टॉक फ़िल्टर' : 'Stock filter'}>
+            {[
+              ['all', isHi ? 'सभी उत्पाद' : 'All products', products.length, 'ring-[#DDEBD5] text-[#164B32]'],
+              ['in', isHi ? 'स्टॉक में' : 'In stock', products.filter((x) => stockLevel(x.stock) === 'in').length, 'ring-emerald-200 text-emerald-700 bg-emerald-50/40'],
+              ['low', isHi ? `कम स्टॉक (≤${LOW_STOCK})` : `Low stock (≤${LOW_STOCK})`, products.filter((x) => stockLevel(x.stock) === 'low').length, 'ring-amber-300 text-amber-800 bg-amber-50/40'],
+              ['out', isHi ? 'स्टॉक ख़त्म' : 'Out of stock', products.filter((x) => stockLevel(x.stock) === 'out').length, 'ring-rose-200 text-rose-700 bg-rose-50/40'],
+            ].map(([key, label, count, tone]) => {
+              const on = stockFilter === key;
+              return (
+                <button key={key} type="button" aria-pressed={on} onClick={() => setStockFilter(key)}
+                  className={`flex cursor-pointer items-center justify-between rounded-xl border-0 bg-white px-3.5 py-2.5 text-left ring-inset transition ${tone} ${on ? 'ring-2 !ring-[#164B32]' : 'ring-1 hover:brightness-[0.98]'}`}>
+                  <span className="text-xs font-bold">{label}</span>
+                  <span className="text-lg font-extrabold leading-none">{count}</span>
+                </button>
+              );
+            })}
+          </div>
           <div className="overflow-x-auto border border-[#DDEBD5] rounded-2xl">
             <table className="w-full text-left text-xs">
               <thead className="bg-[#FAF9F2] text-[#164B32] border-b border-[#DDEBD5]">
@@ -1818,11 +1906,21 @@ function AstroMallTab({ getHeaders, showToast, isHi }) {
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#DDEBD5]">
-                {products.map((p, idx) => (
+                {products.filter((x) => stockFilter === 'all' || stockLevel(x.stock) === stockFilter).length === 0 && (
+                  <tr><td colSpan={6} className="py-8 text-center text-xs text-slate-400">{isHi ? 'इस फ़िल्टर में कोई उत्पाद नहीं।' : 'No products in this filter.'}</td></tr>
+                )}
+                {products.filter((x) => stockFilter === 'all' || stockLevel(x.stock) === stockFilter).map((p, idx) => (
                   <tr key={p.id || idx} className="hover:bg-[#FFFDF5] transition-colors">
                     <td className="py-3 px-4">
                       <strong className="block text-[#183C2B] font-bold">{p.title || p.name}</strong>
-                      <span className="text-[11px] text-slate-400">{p.slug || 'siddh-item'}</span>
+                      <span className="text-[12.5px] text-slate-400">{p.slug || 'siddh-item'}</span>
+                      {(p.is_active === false || (p.listing_status && p.listing_status !== 'APPROVED')) && (
+                        <span className="mt-1 flex flex-wrap gap-1">
+                          {p.is_active === false && <span className="rounded-full border border-slate-300 bg-slate-100 px-2 py-0.5 text-[11.5px] font-bold text-slate-600">{isHi ? 'रुका हुआ' : 'Paused'}</span>}
+                          {p.listing_status === 'PENDING' && <span className="rounded-full border border-amber-300 bg-amber-50 px-2 py-0.5 text-[11.5px] font-bold text-amber-800">{isHi ? 'स्वीकृति लंबित' : 'Pending approval'}</span>}
+                          {p.listing_status === 'REJECTED' && <span className="rounded-full border border-rose-200 bg-rose-50 px-2 py-0.5 text-[11.5px] font-bold text-rose-700">{isHi ? 'अस्वीकृत' : 'Rejected'}</span>}
+                        </span>
+                      )}
                     </td>
                     <td className="py-3 px-4 text-slate-600 capitalize">
                       {p.category || 'Rudraksha'}
@@ -1831,12 +1929,20 @@ function AstroMallTab({ getHeaders, showToast, isHi }) {
                       ₹{Number(p.discount_price || p.price || 999).toLocaleString('en-IN')}
                     </td>
                     <td className="py-3 px-4">
-                      <span className="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 text-[10px] font-bold border border-amber-200">
-                        ✨ 100% Siddh & Lab Certified
-                      </span>
+                      {(() => {
+                        const [en, hin, cls] = CERT_STYLE[p.certificate_status] || (p.lab_certified || p.has_lab_certificate ? CERT_STYLE.VERIFIED : CERT_STYLE.NONE);
+                        return <span className={`px-2 py-0.5 rounded-full border text-[11.5px] font-bold ${cls}`}>{isHi ? hin : en}</span>;
+                      })()}
                     </td>
-                    <td className="py-3 px-4 font-bold text-emerald-700">
-                      {p.stock !== undefined ? `${p.stock} in stock` : 'In Stock'}
+                    <td className="py-3 px-4">
+                      {p.stock === undefined || p.stock === null ? (
+                        <span className="text-slate-400">—</span>
+                      ) : (
+                        <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1 text-[12.5px] font-bold ${STOCK_STYLE[stockLevel(p.stock)]}`}>
+                          <span className={`h-1.5 w-1.5 rounded-full ${stockLevel(p.stock) === 'out' ? 'bg-rose-500' : stockLevel(p.stock) === 'low' ? 'bg-amber-500' : 'bg-emerald-500'}`} />
+                          {stockLevel(p.stock) === 'out' ? (isHi ? 'स्टॉक ख़त्म' : 'Out of stock') : stockLevel(p.stock) === 'low' ? (isHi ? `कम · ${p.stock} बचे` : `Low · ${p.stock} left`) : (isHi ? `${p.stock} स्टॉक में` : `${p.stock} in stock`)}
+                        </span>
+                      )}
                     </td>
                     <td className="py-3 px-4 text-right">
                       <button
@@ -1854,7 +1960,7 @@ function AstroMallTab({ getHeaders, showToast, isHi }) {
                             is_active: p.is_active !== undefined ? p.is_active : true,
                           });
                         }}
-                        className="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 text-[11px] font-bold cursor-pointer"
+                        className="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 text-[12.5px] font-bold cursor-pointer"
                       >
                         ✏️ {isHi ? 'संपादित करें' : 'Edit'}
                       </button>
@@ -1863,6 +1969,7 @@ function AstroMallTab({ getHeaders, showToast, isHi }) {
                 ))}
               </tbody>
             </table>
+          </div>
           </div>
         )
       ) : (
@@ -1893,12 +2000,12 @@ function AstroMallTab({ getHeaders, showToast, isHi }) {
                     <td className="py-3 px-4 text-slate-800">{o.customer_name || o.email || 'Devotee'}</td>
                     <td className="py-3 px-4 font-bold text-[#164B32]">₹{o.total_amount || 1100}</td>
                     <td className="py-3 px-4">
-                      <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-bold text-[10px] border border-emerald-200">
+                      <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-bold text-[11.5px] border border-emerald-200">
                         {o.payment_status || 'PAID'}
                       </span>
                     </td>
                     <td className="py-3 px-4 text-right">
-                      <span className="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 font-bold text-[10px] border border-amber-200">
+                      <span className="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 font-bold text-[11.5px] border border-amber-200">
                         {o.delivery_status || 'DISPATCHED'}
                       </span>
                     </td>
@@ -2025,7 +2132,7 @@ function UsersWalletTab({ getHeaders, showToast, isHi }) {
                 onChange={(e) => setAdjustAmount(e.target.value)}
                 className="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 focus:border-[#164B32] outline-none"
               />
-              <span className="text-[10px] text-slate-400 mt-1 block">
+              <span className="text-[11.5px] text-slate-400 mt-1 block">
                 {isHi ? `वर्तमान शेष: ₹${selectedUser.wallet_balance.toFixed(2)}` : `Current Balance: ₹${selectedUser.wallet_balance.toFixed(2)}`}
               </span>
             </div>
@@ -2087,10 +2194,10 @@ function UsersWalletTab({ getHeaders, showToast, isHi }) {
                   <tr key={u.id} className="hover:bg-[#FFFDF5] transition-colors">
                     <td className="py-3 px-4">
                       <strong className="block text-[#183C2B]">{u.full_name || u.email.split('@')[0]}</strong>
-                      <span className="text-[11px] text-slate-500 font-mono">{u.email}</span>
+                      <span className="text-[12.5px] text-slate-500 font-mono">{u.email}</span>
                     </td>
                     <td className="py-3 px-4">
-                      <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                      <span className={`px-2 py-0.5 rounded-full text-[11.5px] font-bold ${
                         u.role === 'admin'
                           ? 'bg-rose-100 text-rose-800'
                           : 'bg-slate-100 text-slate-700'
@@ -2101,7 +2208,7 @@ function UsersWalletTab({ getHeaders, showToast, isHi }) {
                     <td className="py-3 px-4 font-extrabold text-[#164B32] text-sm">
                       ₹{u.wallet_balance.toFixed(2)}
                     </td>
-                    <td className="py-3 px-4 text-slate-500 text-[11px]">
+                    <td className="py-3 px-4 text-slate-500 text-[12.5px]">
                       {u.created_at ? new Date(u.created_at).toLocaleDateString() : 'Active'}
                     </td>
                     <td className="py-3 px-4 text-right">
@@ -2146,17 +2253,17 @@ function UsersWalletTab({ getHeaders, showToast, isHi }) {
               <tbody className="divide-y divide-[#DDEBD5]">
                 {transactions.map((tx) => (
                   <tr key={tx.id} className="hover:bg-[#FFFDF5] transition-colors">
-                    <td className="py-2 px-4 font-mono text-[11px] text-slate-500">{tx.reference_id}</td>
+                    <td className="py-2 px-4 font-mono text-[12.5px] text-slate-500">{tx.reference_id}</td>
                     <td className="py-2 px-4 text-slate-700">{tx.user_email}</td>
                     <td className="py-2 px-4">
-                      <span className="capitalize font-bold text-[10px] text-slate-600">
+                      <span className="capitalize font-bold text-[11.5px] text-slate-600">
                         {tx.transaction_type}
                       </span>
                     </td>
                     <td className="py-2 px-4 font-bold text-[#164B32]">
                       ₹{tx.amount.toFixed(2)}
                     </td>
-                    <td className="py-2 px-4 text-slate-500 text-[11px] truncate max-w-xs">
+                    <td className="py-2 px-4 text-slate-500 text-[12.5px] truncate max-w-xs">
                       {tx.description}
                     </td>
                   </tr>

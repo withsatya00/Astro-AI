@@ -51,7 +51,7 @@
 
 .ml-ref-hero-eyebrow {
   color: #D9A441;
-  font-size: 11.5px;
+  font-size: 12.5px;
   font-weight: 800;
   letter-spacing: 0.18em;
   text-transform: uppercase;
@@ -80,7 +80,7 @@
   color: #FFFDF8;
   border-radius: 999px;
   padding: 4px 12px;
-  font-size: 11.5px;
+  font-size: 12.5px;
   font-weight: 600;
   display: inline-flex;
   align-items: center;
@@ -107,7 +107,7 @@
   color: #650D24;
   border-radius: 999px;
   padding: 6px 14px;
-  font-size: 12px;
+  font-size: 13.5px;
   font-weight: 700;
   display: inline-flex;
   align-items: center;
@@ -132,13 +132,13 @@
 }
 
 .ml-ref-feat-item strong {
-  font-size: 12px;
+  font-size: 13.5px;
   display: block;
   color: #FFFFFF;
 }
 
 .ml-ref-feat-item small {
-  font-size: 11.5px;
+  font-size: 12.5px;
   color: #E6D2B5;
   display: block;
 }
@@ -331,7 +331,7 @@
   color: #FFFDF8;
   border-radius: 999px;
   padding: 3px 10px;
-  font-size: 11.5px;
+  font-size: 12.5px;
   font-weight: 700;
   letter-spacing: 0.02em;
   z-index: 2;
@@ -372,7 +372,7 @@
 }
 
 /* Card Body */
-.ml-ref-card-cat { font-size: 11.5px;
+.ml-ref-card-cat { font-size: 12.5px;
   font-weight: 700;
   color: #B45309;
   text-transform: uppercase;
@@ -396,7 +396,7 @@
 }
 
 .ml-ref-card-rating {
-  font-size: 11.5px;
+  font-size: 12.5px;
   color: #726268;
   display: flex;
   align-items: center;
@@ -422,12 +422,12 @@
 }
 
 .ml-ref-price-orig {
-  font-size: 12px;
+  font-size: 13.5px;
   color: #9CA3AF;
   text-decoration: line-through;
 }
 
-.ml-ref-price-off { font-size: 11.5px;
+.ml-ref-price-off { font-size: 12.5px;
   font-weight: 700;
   color: #059669;
 }
@@ -440,7 +440,7 @@
   border: none;
   border-radius: 8px;
   padding: 9px 12px;
-  font-size: 12.5px;
+  font-size: 13.5px;
   font-weight: 700;
   display: flex;
   align-items: center;
@@ -516,7 +516,7 @@
   align-items: center;
   min-height: 34px;
   padding: 4px 8px;
-  font-size: 12px;
+  font-size: 13.5px;
   font-weight: 700;
   color: #650D24;
   text-decoration: none;
@@ -534,7 +534,7 @@
 }
 
 .ml-ref-recent-sub {
-  font-size: 12px;
+  font-size: 13.5px;
   color: #6A5B60;
   margin-left: 26px;
 }
@@ -574,7 +574,7 @@
 }
 
 .ml-ref-recent-name {
-  font-size: 12px;
+  font-size: 13.5px;
   font-weight: 700;
   color: #2D0810;
   white-space: nowrap;
@@ -586,7 +586,7 @@
 }
 
 .ml-ref-recent-price {
-  font-size: 12px;
+  font-size: 13.5px;
   font-weight: 800;
   color: #650D24;
 }
@@ -637,11 +637,11 @@
     border-radius: 8px !important;
   }
   .ml-ref-card-cat {
-    font-size: 11.5px !important;
+    font-size: 12.5px !important;
     margin-bottom: 2px !important;
   }
   .ml-ref-card-title {
-    font-size: 12.5px !important;
+    font-size: 13.5px !important;
     line-height: 1.35 !important;
     margin-bottom: 3px !important;
     min-height: 34px !important;
@@ -657,7 +657,7 @@
     color: inherit !important;
     text-decoration: none !important;
   }
-  .ml-ref-card-sub { font-size: 11.5px !important;
+  .ml-ref-card-sub { font-size: 12.5px !important;
     line-height: 1.25 !important;
     margin-bottom: 4px !important;
     display: -webkit-box !important;
@@ -665,7 +665,7 @@
     -webkit-box-orient: vertical !important;
     overflow: hidden !important;
   }
-  .ml-ref-card-rating { font-size: 11.5px !important;
+  .ml-ref-card-rating { font-size: 12.5px !important;
     margin-bottom: 4px !important;
   }
   .ml-ref-card-price-row {
@@ -674,12 +674,12 @@
     margin-bottom: 6px !important;
   }
   .ml-ref-card-price {
-    font-size: 12.5px !important;
+    font-size: 13.5px !important;
   }
   .ml-ref-btn-add,
   .ml-ref-cart-btn {
     padding: 4px 8px !important;
-    font-size: 11.5px !important;
+    font-size: 12.5px !important;
     min-height: 34px !important;
     border-radius: 999px !important;
   }
@@ -726,12 +726,12 @@
     flex-shrink: 0 !important;
     border-radius: 6px !important;
   }
-  .ml-ref-recent-name { font-size: 11.5px !important;
+  .ml-ref-recent-name { font-size: 12.5px !important;
     max-width: 100% !important;
     min-width: 0 !important;
   }
   .ml-ref-recent-price {
-    font-size: 11.5px !important;
+    font-size: 12.5px !important;
   }
   .ml-ref-products-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
@@ -748,7 +748,7 @@
   .ml-ref-cart-btn {
     min-height: 36px !important;
     padding: 6px 8px !important;
-    font-size: 11.5px !important;
+    font-size: 12.5px !important;
     width: 100% !important;
     border-radius: 9999px !important;
     display: inline-flex !important;
@@ -765,7 +765,7 @@
   .ml-ref-hero .shop-hero__actions .shop-btn {
     min-height: 38px !important;
     padding: 8px 14px !important;
-    font-size: 12px !important;
+    font-size: 13.5px !important;
   }
 }
 
@@ -783,12 +783,12 @@
     display: inline-block !important;
   }
   .ml-ref-card-cat {
-    font-size: 11.5px !important;
+    font-size: 12.5px !important;
   }
   .ml-ref-card-tag {
-    font-size: 11.5px !important;
+    font-size: 12.5px !important;
   }
   .ml-ref-price-off {
-    font-size: 11.5px !important;
+    font-size: 12.5px !important;
   }
 }

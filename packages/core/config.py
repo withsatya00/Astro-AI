@@ -22,6 +22,11 @@ class Settings(BaseSettings):
     VAPID_PUBLIC_KEY: str = ""
     VAPID_PRIVATE_KEY: str = ""
     VAPID_SUBJECT: str = "mailto:admin@example.com"
+    # Admin panel sign-in. The secret key keeps its old value until .env sets a new one;
+    # email sign-in stays off until both ADMIN_EMAIL and ADMIN_PASSWORD are set.
+    ADMIN_SECRET_KEY: str = "astro-jyotish-admin-secret"
+    ADMIN_EMAIL: str = ""
+    ADMIN_PASSWORD: str = ""
     AI_MODEL_PRICING_JSON: str = "{}"
     AI_PRICING_CURRENCY: str = "USD"
     HOST: str = "127.0.0.1"

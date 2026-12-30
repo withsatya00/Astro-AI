@@ -56,7 +56,6 @@ export default function MandirDetail() {
             <div className="bh-row" style={{ flexDirection: 'column', alignItems: 'stretch', margin: 0 }}>
               <a className="bh-btn bh-btn-maroon" href={maps} target="_blank" rel="noopener noreferrer">📍 {lang === 'hi' ? 'मार्ग देखें' : 'Directions'}</a>
               {t.official_url ? <a className="bh-btn bh-btn-ghost" href={t.official_url} target="_blank" rel="noopener noreferrer">{lang === 'hi' ? 'आधिकारिक वेबसाइट ↗' : 'Official website ↗'}</a> : <span className="bh-small">{lang === 'hi' ? 'कोई आधिकारिक वेबसाइट उपलब्ध नहीं है।' : 'No official website on record yet.'}</span>}
-              {t.virtual_darshan_url && <a className="bh-btn bh-btn-ghost" href={t.virtual_darshan_url} target="_blank" rel="noopener noreferrer">{lang === 'hi' ? 'लाइव दर्शन ↗' : 'Virtual darshan ↗'}</a>}
             </div>
           </div>
           <p className="bh-small">{lang === 'hi' ? 'स्रोत:' : 'Source:'} <span translate="no">{t.source}</span></p>

@@ -69,16 +69,16 @@ export default function UserAccountModal() {
           </h2>
           <p className="text-xs text-[#FDE68A] mt-0.5">{currentUser.email}</p>
           {currentUser.phone && (
-            <p className="text-[11px] text-white/70 font-mono mt-0.5">📞 +91 {currentUser.phone}</p>
+            <p className="text-[12.5px] text-white/70 font-mono mt-0.5">📞 +91 {currentUser.phone}</p>
           )}
 
           <div className="mt-2.5 flex items-center justify-center gap-2">
-            <span className="inline-flex items-center gap-1 px-3 py-0.5 rounded-full bg-white/10 text-emerald-300 text-[11px] font-semibold border border-white/20">
+            <span className="inline-flex items-center gap-1 px-3 py-0.5 rounded-full bg-white/10 text-emerald-300 text-[12.5px] font-semibold border border-white/20">
               <span>✓</span>
               <span>{isHi ? 'सत्यापित साधक' : 'Verified Devotee'}</span>
             </span>
             {savedGotra && (
-              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-amber-400/20 text-[#FDE68A] text-[11px] font-medium border border-amber-300/30">
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-amber-400/20 text-[#FDE68A] text-[12.5px] font-medium border border-amber-300/30">
                 {isHi ? 'गोत्र: ' : 'Gotra: '}{savedGotra}
               </span>
             )}
@@ -90,7 +90,7 @@ export default function UserAccountModal() {
           {/* Live Wallet Balance Card - 100% Synced with Navbar */}
           <div className="p-4 rounded-2xl bg-[#FFFDF5] border border-[#E8DFC9] flex items-center justify-between shadow-2xs">
             <div>
-              <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block">
+              <span className="text-[12.5px] font-bold text-slate-500 uppercase tracking-wider block">
                 {isHi ? 'वॉलेट बैलेंस' : 'Wallet Balance'}
               </span>
               <strong className="text-xl font-extrabold text-[#164B32]" aria-live="polite">

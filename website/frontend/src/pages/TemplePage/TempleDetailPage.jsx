@@ -1,22 +1,13 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Link, Navigate, useParams, useLocation } from 'react-router-dom';
+import { Navigate, useParams } from 'react-router-dom';
 import SevaBookingDialog from '../MandirSevaPage/SevaBookingDialog.jsx';
-import { money, useLang, useRequest, CATEGORY_LABEL } from '../MandirSevaPage/mandirApi.js';
+import Icon from '../../components/ui/Icon.jsx';
+import Button from '../../components/ui/Button.jsx';
+import { money, useLang, useRequest } from '../MandirSevaPage/mandirApi.js';
+import { container, DetailHero, SectionCard, OfferingTile, StateBlock, useInView } from '../MandirSevaPage/MandirUI.jsx';
 
 // One temple: its story, aarti times, priests, ready thali combos, custom offering basket and
 // other sacred sevas. Benchmarked for authentic devotional clarity, transparency and Hindu tradition.
-
-const GROUPS_HI = [
-  ['abhishek', '🔱 पावन अभिषेक सेवा'],
-  ['sankalp_pooja', '✨ संकल्प पूजा एवं अनुष्ठान'],
-  ['chadawa', '🪔 अन्य विशेष मंदिर सेवा'],
-];
-
-const GROUPS_EN = [
-  ['abhishek', '🔱 Sacred Abhishek Seva'],
-  ['sankalp_pooja', '✨ Sankalp Puja & Rituals'],
-  ['chadawa', '🪔 Other Sacred Temple Sevas'],
-];
 
 const LIVE_EN = { 'बुकिंग उपलब्ध': 'Booking available' };
 
@@ -25,11 +16,6 @@ const DEFAULT_AARTIS = [
   { name: 'श्रृंगार आरती', time: 'प्रातः 07:30 AM', name_en: 'Shringar Aarti' },
   { name: 'संध्या आरती', time: 'सायं 07:00 PM', name_en: 'Sandhya Aarti' },
   { name: 'शयन आरती', time: 'रात्रि 10:30 PM', name_en: 'Shayan Aarti' }
-];
-
-const DEFAULT_PRIESTS = [
-  { name: 'पंडित राधेश्याम शर्मा', name_en: 'Pt. Radheshyam Sharma', role: 'मुख्य पुजारी', role_en: 'Chief Sanctum Priest', exp: '25 वर्ष अनुभव', verified: true },
-  { name: 'आचार्य विष्णुदत्त द्विवेदी', name_en: 'Acharya Vishnudatta Dwivedi', role: 'वैदिक कर्मकांडी', role_en: 'Vedic Ritualist', exp: '18 वर्ष अनुभव', verified: true }
 ];
 
 const AARTI_TRANSLATIONS = {
@@ -46,15 +32,6 @@ const AARTI_TRANSLATIONS = {
   'रात्रि 10:30 PM': '10:30 PM (Night)',
   'प्रातः 03:00 AM': '03:00 AM (Dawn)',
   'दोपहर 11:30 AM': '11:30 AM (Midday)'
-};
-
-const PRIEST_ROLE_TRANSLATIONS = {
-  'मुख्य पुजारी': 'Chief Sanctum Priest',
-  'वैदिक कर्मकांडी': 'Vedic Ritualist & Anushthan Expert',
-  '25 वर्ष अनुभव': '25 yrs Vedic exp',
-  '18 वर्ष अनुभव': '18 yrs Vedic exp',
-  '20 वर्ष अनुभव': '20 yrs Vedic exp',
-  '15 वर्ष अनुभव': '15 yrs Vedic exp'
 };
 
 const ITEM_NAME_EN = {
@@ -154,14 +131,16 @@ const FALLBACK_ITEMS = [
   { id: 'item_vastra', key: 'vastra', title: 'पीतांबर / पवित्र वस्त्र अर्पण', title_en: 'Pitambar / Sacred Silk Attire', price: 101, emoji: '🧵', tag: 'दिव्य वस्त्र', tag_en: 'Divine Attire', cat: 'shringar', desc: 'परम पावन वस्त्र अर्पण', desc_en: 'Sanctified silk cloth offered to the deity.' },
 ];
 
+const ITEMS_PREVIEW = 6;
+
 const ITEM_FILTER_TABS = [
   { id: 'all', label_hi: 'सभी सामग्रियां', label_en: 'All Offerings' },
-  { id: 'leaves', label_hi: '🍃 पत्र व पुष्प', label_en: '🍃 Leaves & Flowers' },
-  { id: 'abhishek', label_hi: '💧 अभिषेक व जल', label_en: '💧 Abhishek & Water' },
-  { id: 'diya', label_hi: '🪔 दीप व धूप', label_en: '🪔 Lamp & Incense' },
-  { id: 'oil', label_hi: '🛢️ तेल व सिंदूर', label_en: '🛢️ Oil & Sindoor' },
-  { id: 'shringar', label_hi: '🧣 श्रृंगार व वस्त्र', label_en: '🧣 Shringar & Attire' },
-  { id: 'bhog', label_hi: '🍛 भोग व नैवेद्य', label_en: '🍛 Bhog & Sweets' },
+  { id: 'leaves', label_hi: 'पत्र व पुष्प', label_en: 'Leaves & Flowers' },
+  { id: 'abhishek', label_hi: 'अभिषेक व जल', label_en: 'Abhishek & Water' },
+  { id: 'diya', label_hi: 'दीप व धूप', label_en: 'Lamp & Incense' },
+  { id: 'oil', label_hi: 'तेल व सिंदूर', label_en: 'Oil & Sindoor' },
+  { id: 'shringar', label_hi: 'श्रृंगार व वस्त्र', label_en: 'Shringar & Attire' },
+  { id: 'bhog', label_hi: 'भोग व नैवेद्य', label_en: 'Bhog & Sweets' },
 ];
 
 const FALLBACK_TEMPLES = {
@@ -222,30 +201,24 @@ const FALLBACK_TEMPLES = {
   }
 };
 
-function NotFound() {
+function NotFound({ isHi }) {
   return (
-    <div className="w-full bg-[#FAF9F2] min-h-[60vh] py-16 px-4 text-center">
-      <h1 className="font-serif text-2xl font-bold text-[#183C2B] mb-2">मंदिर नहीं मिला</h1>
-      <p className="text-sm text-slate-600 mb-5">यह लिंक पुराना या त्रुटिपूर्ण हो सकता है।</p>
-      <Link to="/mandir-seva" className="shop-btn shop-btn--gold no-underline">← सभी तीर्थ देखें</Link>
-    </div>
+    <StateBlock icon="temple" title={isHi ? 'मंदिर नहीं मिला' : 'Temple not found'} text={isHi ? 'यह लिंक पुराना या गलत हो सकता है।' : 'This link may be old or incorrect.'}>
+      <Button to="/mandir-seva" icon="chevronLeft">{isHi ? 'सभी मंदिर देखें' : 'See all temples'}</Button>
+    </StateBlock>
   );
 }
 
 export default function TempleDetailPage() {
   const { slug } = useParams();
-  const location = useLocation();
   const lang = useLang();
   const { data: temple, loading, error, retry } = useRequest(slug ? `/temples/${encodeURIComponent(slug)}?lang=${lang}` : '/temples/none', [slug, lang]);
-  
-  const searchParams = useMemo(() => new URLSearchParams(location.search), [location.search]);
-  const fromSource = searchParams.get('from') || (location.state && location.state.from);
-  const isFromChadhava = fromSource === 'chadhava' || (typeof document !== 'undefined' && document.referrer.includes('/chadhava'));
   
   const [booking, setBooking] = useState(null); // { offering } or { pkg } or { combo } or { basket }
   const [showMore, setShowMore] = useState(false);
   const [basket, setBasket] = useState({}); // item_id -> quantity
   const [activeItemFilter, setActiveItemFilter] = useState('all');
+  const [showAllItems, setShowAllItems] = useState(false);
 
   const effectiveTemple = useMemo(() => {
     let t = null;
@@ -257,14 +230,8 @@ export default function TempleDetailPage() {
     if (!t.aarti_timings || !t.aarti_timings.length) {
       t.aarti_timings = fb.aarti_timings || DEFAULT_AARTIS;
     }
-    if (!t.priests || !t.priests.length) {
-      t.priests = fb.priests || DEFAULT_PRIESTS;
-    }
     if (!t.history_significance) {
       t.history_significance = fb.history_significance || (HISTORY_EN[slug] ? 'सनातन धर्म के प्राचीनतम पावन तीर्थस्थलों में से एक। यहाँ की पावन पूजा एवं अर्पण से मनोवांछित फल की प्राप्ति होती है।' : '');
-    }
-    if (!t.live_url) {
-      t.live_url = fb.live_url || `https://www.youtube.com/results?search_query=${encodeURIComponent((t.name || slug) + ' Live Darshan')}`;
     }
     return t;
   }, [temple, slug]);
@@ -280,17 +247,8 @@ export default function TempleDetailPage() {
     if (effectiveTemple && effectiveTemple.name) document.title = `${effectiveTemple.name} – Mandir Seva | Astro Jyotish`;
   }, [effectiveTemple]);
 
-  const cleanOfferings = useMemo(() => {
-    return ((effectiveTemple && effectiveTemple.offerings) || []).filter(
-      (o) => !o.title.toLowerCase().includes('matchbox') && !o.title.toLowerCase().includes('माचिस')
-    );
-  }, [effectiveTemple]);
 
   const isHi = lang === 'hi';
-
-  const groups = useMemo(() => (isHi ? GROUPS_HI : GROUPS_EN)
-    .map(([cat, label]) => [label, cleanOfferings.filter((o) => o.category === cat)])
-    .filter(([, list]) => list.length), [cleanOfferings, isHi]);
 
   const combos = useMemo(() => {
     return (effectiveTemple && effectiveTemple.combos && effectiveTemple.combos.length) ? effectiveTemple.combos : FALLBACK_COMBOS;
@@ -345,667 +303,320 @@ export default function TempleDetailPage() {
     return selectedBasketList.reduce((sum, it) => sum + it.quantity, 0);
   }, [selectedBasketList]);
 
+  const [thaliRef, thalisShown] = useInView();
+  const [itemsRef, itemsShown] = useInView({ threshold: 0.08 });
+
   // /chadhava, /puja and similar paths without a slug have no temple to show.
   if (!slug) return <Navigate to="/mandir-seva" replace />;
-  if (loading && !effectiveTemple) return <p role="status" className="text-center text-xs text-slate-500 py-24">लोड हो रहा है...</p>;
-  if (error && error.status === 404 && !effectiveTemple) return <NotFound />;
+  if (loading && !effectiveTemple) return <StateBlock loading text={isHi ? 'लोड हो रहा है…' : 'Loading…'} />;
+  if (error && error.status === 404 && !effectiveTemple) return <NotFound isHi={isHi} />;
   if (error && !effectiveTemple) {
     return (
-      <div className="py-16 text-center" role="alert">
-        <p className="text-sm text-slate-600 mb-3">{error.message}</p>
-        <button type="button" onClick={retry} className="px-4 py-2 rounded-full bg-[#164B32] text-[#FFFDF5] text-xs font-bold cursor-pointer border-0">पुनः प्रयास करें</button>
-      </div>
+      <StateBlock icon="alert" title={isHi ? 'कुछ गड़बड़ हुई' : 'Something went wrong'} text={error.message}>
+        <Button onClick={retry} icon="sparkle">{isHi ? 'पुनः प्रयास करें' : 'Try again'}</Button>
+      </StateBlock>
     );
   }
-  if (!effectiveTemple) return <NotFound />;
+  if (!effectiveTemple) return <NotFound isHi={isHi} />;
 
   const live = LIVE_EN[effectiveTemple.live_status] && lang === 'en' ? LIVE_EN[effectiveTemple.live_status] : effectiveTemple.live_status;
   const aarti = effectiveTemple.aarti_timings || DEFAULT_AARTIS;
-  const priests = effectiveTemple.priests || DEFAULT_PRIESTS;
   const historyText = lang === 'en'
     ? (HISTORY_EN[slug] || effectiveTemple.history_significance_en || effectiveTemple.history_significance)
     : effectiveTemple.history_significance;
+  const bookBasket = () => setBooking({
+    basket: {
+      items: selectedBasketList,
+      total: totalBasketPrice,
+      title: isHi ? `मंदिर चढ़ावा (${totalBasketCount} पवित्र सामग्रियां)` : `Temple Offering (${totalBasketCount} sacred items)`,
+    },
+  });
+  const goOfferings = (e) => { e.preventDefault(); document.getElementById('temple-offerings')?.scrollIntoView({ behavior: 'smooth' }); };
+  const sideCard = 'rounded-[24px] border border-cream-line bg-white p-5 shadow-[0_18px_40px_-32px_rgba(24,62,17,0.55)] sm:p-6';
+  const sideTitle = '!m-0 !mb-4 flex items-center gap-2.5 font-serif !text-[20px] !font-bold !text-leaf-900';
+  const sideIcon = 'flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[linear-gradient(160deg,#FFF9E6,#FBEFC9)] text-honey-700 ring-1 ring-honey-200';
 
   return (
-    <div className="mandir-page w-full min-w-0 max-w-full overflow-x-hidden bg-[#FAF9F2] min-h-screen pb-28">
-      {/* Sacred Breadcrumbs Navigation */}
-      <nav aria-label="Breadcrumb" className="max-w-7xl mx-auto px-4 pt-3 pb-1 text-xs text-slate-500 font-medium">
-        <ol className="flex items-center gap-2 list-none p-0 m-0 flex-wrap">
-          <li>
-            <Link to="/" className="text-slate-500 hover:text-[#164B32] transition-colors no-underline">
-              {lang === 'hi' ? 'होम' : 'Home'}
-            </Link>
-          </li>
-          <li className="text-slate-400">›</li>
-          <li>
-            <Link to="/mandir-seva" className="text-slate-500 hover:text-[#164B32] transition-colors no-underline">
-              {lang === 'hi' ? 'मंदिर सेवा' : 'Mandir Seva'}
-            </Link>
-          </li>
-          <li className="text-slate-400">›</li>
-          <li>
-            {isFromChadhava ? (
-              <Link to="/mandir-seva/chadhava" className="text-slate-500 hover:text-[#164B32] transition-colors no-underline">
-                {lang === 'hi' ? 'दैनिक चढ़ावा' : 'Daily Chadhava'}
-              </Link>
-            ) : (
-              <Link to="/mandir-seva/puja" className="text-slate-500 hover:text-[#164B32] transition-colors no-underline">
-                {lang === 'hi' ? 'संकल्प पूजा' : 'Online Puja'}
-              </Link>
-            )}
-          </li>
-          <li className="text-slate-400">›</li>
-          <li className="text-[#164B32] font-bold" aria-current="page" translate="no">
-            {effectiveTemple.name}
-          </li>
-        </ol>
-      </nav>
+    <div className="ui-v2 w-full overflow-x-clip bg-cream pb-28" lang={lang}>
+      <DetailHero
+        image={`/assets/img/temples/${slug}.webp`}
+        fallback={`/assets/img/temples/${slug}.jpg`}
+        alt={effectiveTemple.name}
+        chip={effectiveTemple.deity}
+        title={effectiveTemple.name}
+        meta={[
+          ['globe', [effectiveTemple.city, effectiveTemple.state].filter(Boolean).join(', ')],
+          live ? ['check', live, 'good'] : ['check', ''],
+        ]}
+        desc={effectiveTemple.description}
+        badges={[
+          ['play', isHi ? 'WhatsApp वीडियो' : 'WhatsApp video', isHi ? 'रिकॉर्डेड प्रमाण' : 'Recorded proof'],
+          ['user', isHi ? 'वैदिक संकल्प' : 'Vedic sankalp', isHi ? 'आपके नाम-गोत्र से' : 'In your name & gotra'],
+          ['gift', isHi ? 'घर पर प्रसाद' : 'Prasad home', isHi ? 'पवित्र प्रसाद किट' : 'Sacred prasad box'],
+        ]}
+      >
+        <Button href="#temple-offerings" onClick={goOfferings} size="lg" icon="diya" arrow className="w-full sm:w-auto">{isHi ? 'चढ़ावा चुनें' : 'Choose an offering'}</Button>
+      </DetailHero>
 
-      {/* Majestic Photographic Sacred Hero Banner with 100% Contrast & High-Res Artwork */}
-      <section className="max-w-7xl mx-auto px-4 pt-2 pb-2">
-        <header
-          className="service-banner service-banner--mandir max-w-7xl mx-auto sacred-hero-banner relative rounded-3xl overflow-hidden shadow-xl"
-          translate="no"
-          style={{
-            backgroundColor: '#164B32',
-            border: '1.5px solid #D9A441',
-          }}
-        >
-          {/* Temple Photographic Art with Fallback */}
-          <figure className="service-banner__art">
-            <img
-              src={`/assets/img/temples/${slug}.webp`}
-              alt={effectiveTemple.name}
-              fetchPriority="high"
-              onError={(e) => {
-                e.currentTarget.onerror = null;
-                e.currentTarget.src = `/assets/img/temples/${slug}.jpg`;
-              }}
-            />
-          </figure>
-
-          <div className="mandir-hero__copy service-banner__copy relative z-10 max-w-2xl text-white">
-            <span className="mandir-hero__eyebrow inline-block text-[11px] font-extrabold uppercase tracking-widest text-[#EFD4A0] bg-black/30 backdrop-blur-xs px-3 py-1 rounded-full mb-3 border border-[#D9A441]/40" translate="no">
-              ✦ {effectiveTemple.deity} ✦
-            </span>
-            <h1 className="sacred-hero-title font-serif text-2xl sm:text-4xl font-bold leading-tight mb-3" style={{ color: '#FFFDF5' }} translate="no">
-              {effectiveTemple.name}
-            </h1>
-
-            <div className="flex items-center gap-3 flex-wrap mb-4 text-xs text-amber-200">
-              <span className="font-medium" translate="no">📍 {[effectiveTemple.city, effectiveTemple.state].filter(Boolean).join(', ')}</span>
-              {live && <span className="px-2.5 py-0.5 rounded-full bg-emerald-900/60 border border-emerald-400/40 text-emerald-200 font-bold">{live}</span>}
-            </div>
-
-            <p className="sacred-hero-desc text-xs sm:text-sm text-slate-100 leading-relaxed max-w-2xl mb-6 font-normal" translate="no">
-              {effectiveTemple.description}
-            </p>
-
-            <div className="flex items-center gap-4 flex-wrap">
-              <a
-                href="#temple-offerings"
-                className="px-6 py-3 rounded-full bg-gradient-to-r from-[#D9A441] to-[#B3832B] text-[#183C2B] font-extrabold text-xs uppercase tracking-wider no-underline shadow-md hover:shadow-lg transition-all"
-                onClick={(e) => { e.preventDefault(); document.getElementById('temple-offerings')?.scrollIntoView({ behavior: 'smooth' }); }}
-              >
-                {lang === 'hi' ? 'चढ़ावा व थाली चुनें →' : 'Select Offering & Thali →'}
-              </a>
-              <Link to="/mandir-seva" className="text-xs text-amber-300 hover:text-amber-200 font-bold no-underline">
-                {lang === 'hi' ? '← सभी तीर्थ देखें' : '← All Pilgrimages'}
-              </Link>
-            </div>
-
-            {/* Trust Badges */}
-            <div className="grid grid-cols-3 gap-3 pt-6 mt-6 border-t border-white/15 text-xs">
-              <div className="flex items-center gap-2">
-                <span className="text-base">📹</span>
-                <div>
-                  <b className="text-white block text-[11px]">{lang === 'hi' ? 'WhatsApp वीडियो' : 'WhatsApp Video'}</b>
-                  <small className="text-slate-300 text-[10px]">{lang === 'hi' ? 'रिकॉर्डेड प्रमाण' : 'Recorded Proof'}</small>
+      <div className={`${container} mt-2 grid gap-6 lg:mt-4 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start lg:gap-8`}>
+        <div id="temple-offerings" className="min-w-0 scroll-mt-24 space-y-6">
+          {/* about the temple: first thing a visitor reads */}
+          {historyText && (
+            <section className="relative isolate overflow-hidden rounded-[26px] border border-honey-200 bg-[linear-gradient(135deg,#FFFDF5_0%,#FBF4DE_100%)] p-5 shadow-[0_18px_40px_-32px_rgba(185,139,39,0.8)] sm:p-7" translate="no">
+              <svg viewBox="0 0 100 100" className="pointer-events-none absolute -right-10 -top-10 -z-10 h-48 w-48 text-honey-300/60 motion-safe:animate-[spinSlow_60s_linear_infinite]" fill="none" stroke="currentColor" aria-hidden="true">
+                <circle cx="50" cy="50" r="34" strokeWidth="0.7" /><circle cx="50" cy="50" r="44" strokeWidth="0.5" strokeDasharray="2 3" />
+                {Array.from({ length: 16 }, (_, i) => <path key={i} d="M50 6v8" strokeWidth="0.8" transform={`rotate(${i * 22.5} 50 50)`} />)}
+              </svg>
+              <div className="flex items-start gap-4">
+                <span className="hidden h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[linear-gradient(180deg,#6DB032,#4C8008)] text-white shadow-[0_12px_24px_-12px_rgba(76,128,8,0.9)] sm:flex"><Icon name="temple" className="h-7 w-7" strokeWidth={1.8} /></span>
+                <div className="min-w-0 flex-1">
+                  <p className="m-0 mb-1 flex items-center gap-1.5 text-[13px] font-bold uppercase tracking-[0.08em] text-honey-700 [&:lang(hi)]:tracking-normal"><Icon name="sparkle" className="h-3.5 w-3.5" strokeWidth={2} />{isHi ? 'मंदिर के बारे में' : 'About the temple'}</p>
+                  <h2 className="!m-0 font-serif !text-[23px] !font-bold !leading-tight !text-leaf-900 sm:!text-[27px]">{isHi ? 'मंदिर का महात्म्य' : 'History & significance'}</h2>
+                  <p className={`m-0 mt-3 text-[15.5px] leading-[1.75] text-stone-700 sm:text-[16.5px] ${showMore ? '' : 'line-clamp-4 sm:line-clamp-3'}`}>{historyText}</p>
+                  {historyText.length > 180 && (
+                    <button type="button" onClick={() => setShowMore((v) => !v)} aria-expanded={showMore} className="mt-2 flex cursor-pointer items-center gap-1 border-0 bg-transparent p-0 text-[15px] font-bold text-leaf-700 hover:text-leaf-900">
+                      {showMore ? (isHi ? 'कम दिखाएं' : 'Show less') : (isHi ? 'और पढ़ें' : 'Read more')}
+                      <Icon name="chevron" className={`h-4 w-4 transition ${showMore ? 'rotate-180' : ''}`} strokeWidth={2.2} />
+                    </button>
+                  )}
+                  <ul className="m-0 mt-4 flex list-none flex-wrap gap-2 p-0">
+                    {[['lotus', effectiveTemple.deity], ['globe', [effectiveTemple.city, effectiveTemple.state].filter(Boolean).join(', ')], ['diya', aarti.length ? (isHi ? `${aarti.length} दैनिक आरती` : `${aarti.length} daily aartis`) : '']].filter(([, t]) => t).map(([ic, t]) => (
+                      <li key={t} className="inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-1.5 text-[13.5px] font-semibold text-leaf-800 ring-1 ring-inset ring-honey-200"><Icon name={ic} className="h-4 w-4 text-honey-600" strokeWidth={2} />{t}</li>
+                    ))}
+                  </ul>
                 </div>
               </div>
-              <div className="flex items-center gap-2">
-                <span className="text-base">🪔</span>
-                <div>
-                  <b className="text-white block text-[11px]">{lang === 'hi' ? 'तीर्थ पुरोहित' : 'Head Priests'}</b>
-                  <small className="text-slate-300 text-[10px]">{lang === 'hi' ? 'नाम-गोत्र संकल्प' : 'Name-Gotra Sankalp'}</small>
-                </div>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="text-base">📦</span>
-                <div>
-                  <b className="text-white block text-[11px]">{lang === 'hi' ? 'घर पर प्रसाद' : 'Prasad Delivery'}</b>
-                  <small className="text-slate-300 text-[10px]">{lang === 'hi' ? 'पवित्र प्रसाद किट' : 'Sacred Prasad Box'}</small>
-                </div>
-              </div>
-            </div>
-          </div>
-        </header>
-      </section>
+            </section>
+          )}
 
-      {/* Main Grid: Offerings & Temple Info */}
-      <div className="max-w-7xl mx-auto px-4 mt-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
-        <div className="lg:col-span-8 space-y-8" id="temple-offerings" style={{ scrollMarginTop: 100 }}>
-
-          {/* FEATURED SECTION 1: READY-TO-OFFER THALI COMBOS */}
-          <section className="p-6 sm:p-7 rounded-3xl bg-white border border-[#DDEBD5] shadow-sm" translate="no">
-            <div className="mb-5">
-              <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#A77B25] block mb-1">
-                ✦ {lang === 'hi' ? 'लोकप्रिय पारंपरिक कॉम्बो' : 'POPULAR TRADITIONAL COMBOS'} ✦
-              </span>
-              <h2 className="font-serif text-lg sm:text-2xl font-bold text-[#183C2B] m-0">
-                {lang === 'hi' ? 'तैयार संपूर्ण चढ़ावा थाली' : 'Ready Sacred Offering Thalis'}
-              </h2>
-              <p className="text-xs sm:text-sm text-slate-600 m-0 mt-1">
-                {lang === 'hi'
-                  ? 'यदि आप अलग-अलग सामग्री नहीं चुनना चाहते, तो शास्त्रों में वर्णित ये संपूर्ण थालियां गर्भगृह अर्पण हेतु सर्वाधिक फलदायी हैं'
-                  : 'Complete traditional offering trays blessed by scriptures for holy sanctum dedication.'}
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              {combos.map((c) => {
+          {/* ready thalis */}
+          <SectionCard
+            kicker={isHi ? 'लोकप्रिय' : 'Most chosen'}
+            title={isHi ? 'तैयार चढ़ावा थाली' : 'Ready offering thalis'}
+            sub={isHi ? 'अलग-अलग सामग्री नहीं चुननी? ये पूरी थालियां गर्भगृह में अर्पित होती हैं।' : "Don't want to pick items one by one? These complete thalis are offered in the sanctum."}
+          >
+            {/* phones: swipe through the thalis; tablets and up: three columns */}
+            <div ref={thaliRef} className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-4 pt-4 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-3 md:gap-4 md:overflow-visible md:px-0 md:pb-0 [&::-webkit-scrollbar]:hidden">
+              {combos.map((c, i) => {
                 const title = lang === 'en' && c.title_en ? c.title_en : c.title;
                 const desc = lang === 'en' && c.desc_en ? c.desc_en : c.description;
                 const tag = lang === 'en' && c.tag_en ? c.tag_en : c.tag;
                 const itemsList = lang === 'en' && c.items_included_en ? c.items_included_en : c.items_included;
-
+                const featured = i === 1;
                 return (
                   <article
                     key={c.id || c.title}
-                    className="p-5 rounded-3xl border-2 border-[#DDEBD5] hover:border-[#D9A441] bg-gradient-to-b from-[#FFFDF5] to-amber-50/40 shadow-sm hover:shadow-md transition-all flex flex-col justify-between"
+                    style={{ animationDelay: `${i * 140}ms` }}
+                    className={`group relative isolate flex w-[78%] max-w-[320px] shrink-0 snap-center flex-col rounded-[24px] border p-4 pt-5 transition-[transform,box-shadow,border-color] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-2 hover:scale-[1.02] sm:w-[46%] sm:p-5 sm:pt-6 md:w-auto md:max-w-none ${thalisShown ? 'motion-safe:animate-[riseIn_0.8s_cubic-bezier(0.22,1,0.36,1)_backwards]' : 'opacity-0'} ${featured ? 'border-leaf-700 bg-[radial-gradient(120%_90%_at_100%_0%,#3E7A1E_0%,#1F4A12_55%,#173A0E_100%)] text-white shadow-[0_30px_50px_-28px_rgba(24,62,17,0.9)] md:-translate-y-2 md:hover:-translate-y-4' : 'border-cream-line bg-[linear-gradient(180deg,#FFFFFF,#FDF8EA)] shadow-[0_18px_36px_-30px_rgba(24,62,17,0.6)] hover:border-honey-300 hover:shadow-[0_26px_44px_-28px_rgba(185,139,39,0.8)]'}`}
                   >
-                    <div>
-                      <div className="flex items-center justify-between gap-1 mb-2">
-                        <span className="text-2xl">{c.emoji}</span>
-                        <span className="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-400 text-[#183C2B]">
-                          {tag}
-                        </span>
-                      </div>
-
-                      <h3 className="font-serif text-base font-bold text-[#183C2B] m-0 mb-1" translate="no">
-                        {title}
-                      </h3>
-                      <p className="text-xs text-slate-600 leading-relaxed m-0 mb-3" translate="no">
-                        {desc}
-                      </p>
-
-                      {itemsList && (
-                        <div className="space-y-1 mb-4 pt-2 border-t border-amber-200/50">
-                          <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">
-                            {lang === 'hi' ? 'सम्मिलित सामग्रियां:' : 'Included Offerings:'}
-                          </span>
-                          <div className="flex flex-wrap gap-1">
-                            {itemsList.map((it, idx) => {
-                              const itName = lang === 'en' ? (ITEM_NAME_EN[it] || it) : it;
-                              return (
-                                <span key={idx} className="text-[10px] font-medium px-2 py-0.5 rounded-md bg-white border border-amber-200 text-slate-700">
-                                  ✓ {itName}
-                                </span>
-                              );
-                            })}
-                          </div>
-                        </div>
-                      )}
+                    {featured && <span aria-hidden="true" className="pointer-events-none absolute inset-0 -z-20 rounded-[24px] motion-safe:animate-[glowPulse_3.2s_ease-in-out_1s_infinite]" />}
+                    {tag && (
+                      <span className={`absolute -top-3 left-4 max-w-[calc(100%-2rem)] truncate rounded-full px-3 py-1 text-[12.5px] font-bold shadow-sm ${featured ? 'bg-gradient-to-r from-honey-200 to-honey-300 text-leaf-900' : 'bg-white text-honey-700 ring-1 ring-honey-200'}`}>{tag}</span>
+                    )}
+                    <span aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden rounded-[24px]">
+                      <span className="absolute inset-y-0 -left-[70%] w-[50%] -skew-x-[20deg] bg-gradient-to-r from-transparent via-white/25 to-transparent transition-[left] duration-1000 group-hover:left-[130%]" />
+                    </span>
+                    <div className="flex items-center gap-3">
+                      <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-[26px] ring-1 transition duration-500 group-hover:-rotate-6 group-hover:scale-110 ${featured ? 'bg-white/10 ring-white/20 motion-safe:animate-[floatY_4s_ease-in-out_infinite]' : 'bg-[linear-gradient(160deg,#FFF9E6,#FBEFC9)] ring-honey-200'}`} aria-hidden="true">{c.emoji}</span>
+                      <h3 className={`!m-0 line-clamp-2 font-serif !text-[18px] !font-bold !leading-snug sm:!text-[19px] ${featured ? '!text-white' : '!text-leaf-900'}`}>{title}</h3>
                     </div>
-
-                    <div className="pt-3 border-t border-slate-100 flex items-center justify-between mt-auto">
+                    <p className={`m-0 mt-3 line-clamp-2 text-[14px] leading-relaxed ${featured ? 'text-white/75' : 'text-stone-600'}`}>{desc}</p>
+                    {itemsList && (
+                      <ul className="m-0 mt-3 flex list-none flex-wrap gap-1.5 p-0">
+                        {itemsList.map((it, idx) => (
+                          <li key={idx} className={`rounded-full px-2.5 py-1 text-[12.5px] font-medium ${featured ? 'bg-white/10 text-white/90 ring-1 ring-inset ring-white/15' : 'bg-leaf-50 text-leaf-800 ring-1 ring-inset ring-leaf-100'}`}>
+                            {lang === 'en' ? (ITEM_NAME_EN[it] || it) : it}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                    <span className="min-h-4 flex-1" aria-hidden="true" />
+                    <div className={`flex items-center justify-between gap-3 rounded-2xl p-2 pl-3.5 ${featured ? 'bg-white/10 ring-1 ring-inset ring-white/15' : 'bg-white ring-1 ring-inset ring-cream-line'}`}>
                       <div>
-                        <span className="text-[10px] text-slate-400 block">{lang === 'hi' ? 'कुल दक्षिणा' : 'Total Dakshina'}</span>
-                        <span className="text-lg font-black text-[#8B1D2C]">{money(c.price)}</span>
+                        <span className={`block text-[12px] font-medium ${featured ? 'text-white/70' : 'text-stone-500'}`}>{isHi ? 'दक्षिणा' : 'Dakshina'}</span>
+                        <span className={`font-serif text-[23px] font-bold leading-none ${featured ? 'text-honey-200' : 'text-leaf-800'}`}>{money(c.price)}</span>
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => setBooking({ combo: c })}
-                        className="px-4 py-2 rounded-full bg-gradient-to-r from-[#D9A441] to-[#B3832B] text-[#183C2B] font-extrabold text-xs uppercase tracking-wider cursor-pointer border-0 shadow-sm hover:shadow-md transition-all"
-                      >
-                        {lang === 'hi' ? 'थाली अर्पित करें →' : 'Offer Thali →'}
-                      </button>
+                      <Button onClick={() => setBooking({ combo: c })} variant={featured ? 'gold' : 'primary'} arrow className="shrink-0 !px-4">{isHi ? 'अर्पित करें' : 'Offer'}</Button>
                     </div>
                   </article>
                 );
               })}
             </div>
-          </section>
+          </SectionCard>
 
-          {/* FEATURED SECTION 2: CUSTOM OFFERING BASKET (ALL 16+ TRADITIONAL ITEMS) */}
-          <section className="p-6 sm:p-7 rounded-3xl bg-white border border-[#DDEBD5] shadow-sm" translate="no">
-            <div className="mb-4">
-              <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#A77B25] block mb-1">
-                ✦ {lang === 'hi' ? 'इच्छानुसार सामग्री चयन' : 'CUSTOM OFFERINGS'} ✦
-              </span>
-              <h2 className="font-serif text-lg sm:text-2xl font-bold text-[#183C2B] m-0">
-                {lang === 'hi' ? 'अपनी इच्छानुसार पावन सामग्रियां जोड़ें' : 'Choose Your Holy Offerings'}
-              </h2>
-              <p className="text-xs sm:text-sm text-slate-600 m-0 mt-1">
-                {lang === 'hi'
-                  ? 'मंदिर में भगवान को जो-जो चीजें चढ़ाई जाती हैं, अपनी इच्छानुसार एक या अनेक सामग्रियां एक साथ चुनें (108 बेलपत्र, गंगाजल, भस्म, देशी घी दीपक, भोग थाली आदि)'
-                  : 'Select traditional items offered at sacred sanctums: 108 bilva leaves, Gangajal, pure bhasma, ghee lamp, bhog and more.'}
-              </p>
-            </div>
-
-            {/* Filter Pills */}
-            <div className="flex items-center gap-1.5 overflow-x-auto pb-2 mb-4 scrollbar-none" role="tablist">
-              {ITEM_FILTER_TABS.map((tab) => {
-                const active = activeItemFilter === tab.id;
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => setActiveItemFilter(tab.id)}
-                    className={`px-3.5 py-1.5 text-xs font-bold rounded-xl whitespace-nowrap transition-all cursor-pointer border ${
-                      active
-                        ? 'bg-[#164B32] text-[#FFFDF5] border-[#164B32] shadow-xs'
-                        : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-amber-300'
-                    }`}
-                  >
-                    {lang === 'en' ? tab.label_en : tab.label_hi}
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Grid of All Sacred Items */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              {filteredItems.map((item) => {
-                const itemId = item.id || item.key || item.title;
-                const q = basket[itemId] || 0;
-                const title = lang === 'en' && item.title_en ? item.title_en : item.title;
-                const desc = lang === 'en' && item.desc_en ? item.desc_en : (item.desc || item.description);
-                const tag = lang === 'en' && item.tag_en ? item.tag_en : item.tag;
-
-                return (
-                  <article
-                    key={itemId}
-                    className={`p-4 rounded-2xl border transition-all flex flex-col justify-between ${
-                      q ? 'bg-amber-50/90 border-[#164B32] shadow-sm ring-1 ring-[#D9A441]' : 'bg-slate-50/60 border-slate-200 hover:border-amber-300'
-                    }`}
-                  >
-                    <div>
-                      <div className="flex items-start justify-between gap-2 mb-1.5">
-                        <div className="flex items-center gap-2">
-                          <span className="text-2xl shrink-0">{item.emoji || '🪔'}</span>
-                          <div>
-                            <h4 className="font-serif text-sm font-bold text-[#183C2B] m-0 leading-tight" translate="no">
-                              {title}
-                            </h4>
-                            {tag && (
-                              <span className="text-[10px] text-amber-800 font-semibold mt-0.5 inline-block">
-                                • {tag}
-                              </span>
-                            )}
-                          </div>
-                        </div>
-                        <span className="text-sm font-black text-[#8B1D2C] shrink-0">{money(item.price)}</span>
-                      </div>
-
-                      <p className="text-xs text-slate-500 m-0 line-clamp-1 ml-8" translate="no">
-                        {desc}
-                      </p>
-                    </div>
-
-                    <div className="flex items-center justify-between pt-2.5 border-t border-slate-200/60 mt-3">
-                      <span className="text-[11px] font-medium text-slate-500">
-                        {q > 0
-                          ? (lang === 'hi' ? `चयनित: ${q} संख्या` : `Selected: ${q}`)
-                          : (lang === 'hi' ? 'अर्पण जोड़ें' : 'Add to basket')}
-                      </span>
-                      <div className="flex items-center gap-2" role="group" aria-label={`Quantity of ${title}`}>
-                        <button
-                          type="button"
-                          aria-label="Fewer"
-                          disabled={!q}
-                          onClick={() => setItemQty(itemId, q - 1)}
-                          className="w-8 h-8 rounded-full border border-slate-300 bg-white font-bold cursor-pointer disabled:opacity-40 flex items-center justify-center text-sm hover:bg-slate-100 transition-colors"
-                        >
-                          −
-                        </button>
-                        <span className="w-6 text-center text-xs font-bold text-slate-900" aria-live="polite">{q}</span>
-                        <button
-                          type="button"
-                          aria-label="More"
-                          onClick={() => setItemQty(itemId, q + 1)}
-                          className="w-8 h-8 rounded-full border border-[#164B32] bg-[#164B32] text-white font-bold cursor-pointer flex items-center justify-center text-sm hover:bg-[#520C1F] transition-colors"
-                        >
-                          +
-                        </button>
-                      </div>
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
-          </section>
-
-          {/* SECTION 3: OTHER TEMPLE OFFERINGS & PACKAGES */}
-          {groups.map(([label, list]) => (
-            <section key={label} aria-label={label} className="p-6 rounded-3xl bg-white border border-[#DDEBD5] shadow-sm" translate="no">
-              <h2 className="font-serif text-lg sm:text-xl font-bold text-[#183C2B] mb-4">{label}</h2>
-              <div className="space-y-3">
-                {list.map((o) => (
-                  <article key={o.id} className="p-4 rounded-2xl bg-slate-50/70 border border-slate-200/80 hover:border-amber-400 transition-all flex gap-4 items-start justify-between flex-wrap sm:flex-nowrap">
-                    <div className="min-w-0">
-                      <h3 className="font-serif text-sm font-bold text-[#183C2B] m-0 mb-1">
-                        <span translate="no">{o.emoji ? `${o.emoji} ` : '🪔 '}{o.title}</span>
-                        {o.popular && <span className="ml-2 text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-400 text-[#183C2B]">Popular</span>}
-                      </h3>
-                      <p className="text-xs text-slate-600 leading-relaxed m-0" translate="no">{o.description}</p>
-                      <p className="text-[11px] text-slate-500 m-0 mt-1.5 flex items-center gap-2">
-                        {o.includes_video_proof && (
-                          <span className="text-emerald-800 font-medium">
-                            {lang === 'hi' ? '📹 WhatsApp वीडियो प्रमाण' : '📹 WhatsApp Video Proof'}
-                          </span>
-                        )}
-                        {o.has_prasad_delivery && (
-                          <span className="text-amber-800">
-                            · {lang === 'hi' ? `📦 प्रसाद डिलीवरी (+${money(o.delivery_fee)})` : `📦 Prasad Delivery (+${money(o.delivery_fee)})`}
-                          </span>
-                        )}
-                      </p>
-                    </div>
-                    <div className="text-right shrink-0">
-                      <p className="text-base font-extrabold text-[#164B32] m-0 mb-2">{money(o.price)}</p>
-                      <button
-                        type="button"
-                        onClick={() => setBooking({ offering: o })}
-                        className="px-4 py-2 rounded-full bg-[#164B32] text-[#FFFDF5] font-bold text-xs uppercase tracking-wider cursor-pointer border-0 shadow-sm hover:bg-[#520C1F] transition-all"
-                      >
-                        {lang === 'hi' ? 'सेवा लें →' : 'Book Seva →'}
-                      </button>
-                    </div>
-                  </article>
-                ))}
+          {/* custom basket */}
+          <SectionCard
+            kicker={isHi ? 'अपनी पसंद से' : 'Build your own'}
+            title={isHi ? 'अपनी सामग्री चुनें' : 'Pick your own offerings'}
+            sub={isHi ? 'एक या कई सामग्री जोड़ें: बेलपत्र, गंगाजल, भस्म, घी दीपक, भोग और भी।' : 'Add one or many: bilva leaves, Gangajal, bhasma, ghee lamp, bhog and more.'}
+            aside={(
+              <label className="relative flex w-full items-center sm:w-auto">
+                <span className="sr-only">{isHi ? 'श्रेणी' : 'Category'}</span>
+                <Icon name="grid" className="pointer-events-none absolute left-4 h-[18px] w-[18px] text-leaf-600" strokeWidth={2} />
+                <select
+                  value={activeItemFilter}
+                  onChange={(e) => { setActiveItemFilter(e.target.value); setShowAllItems(false); }}
+                  className="h-12 w-full cursor-pointer appearance-none rounded-full border border-cream-line bg-white pl-11 pr-11 text-[15px] font-semibold text-leaf-900 outline-none transition hover:border-leaf-300 focus:border-leaf-400 focus:ring-4 focus:ring-leaf-100 focus-visible:!outline-none sm:w-[240px]"
+                >
+                  {ITEM_FILTER_TABS.map((tab) => <option key={tab.id} value={tab.id}>{isHi ? tab.label_hi : tab.label_en}</option>)}
+                </select>
+                <Icon name="chevron" className="pointer-events-none absolute right-4 h-4 w-4 text-stone-500" strokeWidth={2.2} />
+              </label>
+            )}
+          >
+            {filteredItems.length ? (
+              <div ref={itemsRef} className="grid grid-cols-2 gap-3 sm:gap-3.5 xl:grid-cols-3">
+                {(showAllItems ? filteredItems : filteredItems.slice(0, ITEMS_PREVIEW)).map((item, idx) => {
+                  const itemId = item.id || item.key || item.title;
+                  return (
+                    <OfferingTile
+                      key={itemId}
+                      isHi={isHi}
+                      index={idx}
+                      shown={itemsShown}
+                      emoji={item.emoji}
+                      title={lang === 'en' && item.title_en ? item.title_en : item.title}
+                      tag={lang === 'en' && item.tag_en ? item.tag_en : item.tag}
+                      desc={lang === 'en' && item.desc_en ? item.desc_en : (item.desc || item.description)}
+                      price={money(item.price)}
+                      q={basket[itemId] || 0}
+                      onChange={(n) => setItemQty(itemId, n)}
+                    />
+                  );
+                })}
               </div>
-            </section>
-          ))}
+            ) : null}
+            {filteredItems.length > ITEMS_PREVIEW && (
+              <div className="mt-5 flex justify-center">
+                <Button variant="gold" onClick={() => setShowAllItems((v) => !v)} icon={showAllItems ? undefined : 'plus'} className="w-full sm:w-auto">
+                  {showAllItems ? (isHi ? 'कम दिखाएं' : 'Show fewer') : (isHi ? `सभी ${filteredItems.length} सामग्री देखें` : `Show all ${filteredItems.length} offerings`)}
+                </Button>
+              </div>
+            )}
+            {!filteredItems.length && (
+              <p className="m-0 rounded-2xl bg-cream/70 p-6 text-center text-[15px] text-stone-600">{isHi ? 'इस श्रेणी में अभी कोई सामग्री नहीं है।' : 'Nothing in this category yet.'}</p>
+            )}
+          </SectionCard>
 
           {(effectiveTemple.packages || []).length > 0 && (
-            <section aria-label="Packages" className="p-6 rounded-3xl bg-white border border-[#DDEBD5] shadow-sm" translate="no">
-              <h2 className="font-serif text-lg sm:text-xl font-bold text-[#183C2B] mb-4">
-                {lang === 'hi' ? 'मासिक एवं विशेष पैकेज' : 'Monthly & Special Packages'}
-              </h2>
-              <div className="space-y-3">
+            <SectionCard aria-label="Packages" kicker={isHi ? 'पैकेज' : 'Packages'} title={isHi ? 'मासिक एवं विशेष पैकेज' : 'Monthly & special packages'}>
+              <div className="grid gap-4 sm:grid-cols-2">
                 {effectiveTemple.packages.map((pk) => (
-                  <article key={pk.slug} className="p-4 rounded-2xl bg-amber-50/60 border border-amber-200/80 flex gap-4 items-start justify-between flex-wrap sm:flex-nowrap">
-                    <div className="min-w-0">
-                      <h3 className="font-serif text-sm font-bold text-[#183C2B] m-0 mb-1" translate="no">{pk.title}</h3>
-                      <p className="text-xs text-slate-600 m-0" translate="no">{pk.description}</p>
-                      <p className="text-[11px] text-slate-500 m-0 mt-1.5">
-                        <span translate="no">
-                          {pk.sessions} {lang === 'hi' ? 'सत्र' : 'sessions'} · {pk.discount_percent}% {lang === 'hi' ? 'छूट' : 'off'}
-                        </span>
-                      </p>
+                  <article key={pk.slug} className="flex flex-col rounded-[20px] border border-honey-200 bg-[linear-gradient(180deg,#FFFDF5,#FBF3DC)] p-5 transition duration-300 hover:-translate-y-1 hover:shadow-[0_22px_40px_-28px_rgba(185,139,39,0.9)]">
+                    <div className="flex items-start justify-between gap-2">
+                      <h3 className="!m-0 font-serif !text-[19px] !font-bold !text-leaf-900" translate="no">{pk.title}</h3>
+                      {pk.discount_percent > 0 && <span className="shrink-0 rounded-full bg-leaf-600 px-2.5 py-1 text-[12.5px] font-bold text-white">{pk.discount_percent}% {isHi ? 'छूट' : 'off'}</span>}
                     </div>
-                    <div className="text-right shrink-0">
-                      {pk.list_price > pk.price && <p className="text-[11px] text-slate-400 line-through m-0">{money(pk.list_price)}</p>}
-                      <p className="text-base font-extrabold text-[#164B32] m-0 mb-2">{money(pk.price)}</p>
-                      <button
-                        type="button"
-                        onClick={() => setBooking({ pkg: pk })}
-                        className="px-4 py-2 rounded-full bg-gradient-to-r from-[#D9A441] to-[#B3832B] text-[#183C2B] font-extrabold text-xs uppercase tracking-wider cursor-pointer border-0 shadow-sm"
-                      >
-                        {lang === 'hi' ? 'पैकेज लें →' : 'Select Package →'}
-                      </button>
+                    {pk.description && <p className="m-0 mt-2 text-[14.5px] leading-relaxed text-stone-600" translate="no">{pk.description}</p>}
+                    <p className="m-0 mt-2 flex items-center gap-1.5 text-[14px] font-semibold text-leaf-700"><Icon name="calendar" className="h-4 w-4" strokeWidth={2} />{pk.sessions} {isHi ? 'सत्र' : 'sessions'}</p>
+                    <div className="mt-auto flex items-end justify-between gap-3 pt-4">
+                      <div>
+                        {pk.list_price > pk.price && <span className="block text-[14px] text-stone-400 line-through">{money(pk.list_price)}</span>}
+                        <span className="font-serif text-[24px] font-bold leading-none text-leaf-800">{money(pk.price)}</span>
+                      </div>
+                      <Button size="sm" onClick={() => setBooking({ pkg: pk })} arrow>{isHi ? 'पैकेज लें' : 'Choose'}</Button>
                     </div>
                   </article>
                 ))}
               </div>
-            </section>
+            </SectionCard>
           )}
         </div>
 
-        {/* Right Sidebar: Offering Basket, History, Aarti, Priests & Sacred Trust - Wrapped in inner sticky container */}
-        <aside className="lg:col-span-4">
-          <div className="lg:sticky lg:top-24 space-y-5">
-            {/* DEVOTIONAL OFFERING BASKET / SANKALP SUMMARY CARD */}
-            <div className="p-6 rounded-3xl bg-white border-2 border-[#D9A441]/50 shadow-md" translate="no">
-              <div className="flex items-center justify-between pb-3 border-b border-amber-100 mb-3">
-                <div className="flex items-center gap-2">
-                  <span className="text-xl">🪔</span>
-                  <h3 className="font-serif text-base font-bold text-[#183C2B] m-0">
-                    {lang === 'hi' ? 'आपकी चढ़ावा बास्केट' : 'Your Offering Basket'}
-                  </h3>
-                </div>
-                {totalBasketCount > 0 && (
-                  <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-[#164B32]">
-                    {totalBasketCount} {lang === 'hi' ? 'सामग्रियां' : 'items'}
-                  </span>
-                )}
-              </div>
-
-              {totalBasketCount === 0 ? (
-                <div className="text-center py-2">
-                  <p className="text-xs text-slate-500 mb-3 leading-relaxed">
-                    {lang === 'hi'
-                      ? 'ऊपर से तैयार थाली चुनें या नीचे से अपनी इच्छानुसार सामग्रियां (108 बेलपत्र, गंगाजल, भस्म, देशी घी दीपक आदि) जोड़ें।'
-                      : 'Choose a ready thali combo above or add sacred items below (108 bilva leaves, Gangajal, bhasma, ghee lamp) to offer in your name.'}
-                  </p>
-                  <div className="space-y-2 pt-2 border-t border-slate-100 text-left">
-                    <span className="text-[10px] font-bold text-amber-800 uppercase tracking-wider block">
-                      {lang === 'hi' ? 'लोकप्रिय त्वरित चढ़ावा थाली:' : 'Popular Quick Thali Combos:'}
-                    </span>
-                    {combos.slice(0, 2).map((c) => (
-                      <button
-                        key={c.id || c.slug}
-                        type="button"
-                        onClick={() => setBooking({ combo: c })}
-                        className="w-full text-left p-2.5 rounded-xl bg-amber-50/80 hover:bg-amber-100 text-xs text-[#164B32] font-bold flex justify-between items-center transition-colors cursor-pointer border border-amber-200"
-                      >
-                        <span className="truncate pr-2">{c.emoji || '🪔'} {lang === 'en' && c.title_en ? c.title_en : c.title}</span>
-                        <span className="text-amber-900 shrink-0">{money(c.price)} →</span>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              ) : (
-                <div>
-                  <ul className="list-none p-0 m-0 max-h-48 overflow-y-auto space-y-2 mb-4 pr-1">
-                    {selectedBasketList.map((it) => {
-                      const itemTitle = lang === 'en' && it.title_en ? it.title_en : it.title;
-                      return (
-                        <li key={it.id || it.key} className="flex items-center justify-between text-xs py-1.5 border-b border-slate-100 last:border-0">
-                          <div className="flex items-center gap-1.5 min-w-0 pr-2">
-                            <span>{it.emoji || '🪔'}</span>
-                            <span className="font-semibold text-slate-800 truncate" title={itemTitle}>{itemTitle}</span>
-                          </div>
-                          <div className="flex items-center gap-2 shrink-0">
-                            <span className="text-slate-500">×{it.quantity}</span>
-                            <b className="text-[#164B32]">{money(it.price * it.quantity)}</b>
-                          </div>
-                        </li>
-                      );
-                    })}
-                  </ul>
-
-                  <div className="pt-3 border-t border-amber-200 flex justify-between items-center mb-3">
-                    <div>
-                      <span className="text-[10px] text-slate-500 uppercase tracking-wider block">
-                        {lang === 'hi' ? 'कुल चढ़ावा दक्षिणा' : 'Total Dakshina'}
-                      </span>
-                      <span className="text-lg font-black text-[#8B1D2C]">{money(totalBasketPrice)}</span>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setBasket({})}
-                      className="text-[11px] text-slate-400 hover:text-rose-600 underline cursor-pointer bg-transparent border-0 p-0"
-                    >
-                      {lang === 'hi' ? 'खाली करें' : 'Clear'}
+        <aside className="space-y-5 lg:sticky lg:top-24">
+          {/* basket */}
+          <div className={`${sideCard} hidden lg:block`} translate="no">
+            <h3 className={`${sideTitle} justify-between`}>
+              <span className="flex items-center gap-2.5"><span className={sideIcon}><Icon name="bag" className="h-[18px] w-[18px]" strokeWidth={2} /></span>{isHi ? 'आपकी चढ़ावा टोकरी' : 'Your offering basket'}</span>
+              {totalBasketCount > 0 && <span className="rounded-full bg-leaf-600 px-2.5 py-0.5 font-sans text-[13px] font-bold text-white">{totalBasketCount}</span>}
+            </h3>
+            {totalBasketCount === 0 ? (
+              <>
+                <p className="m-0 text-[14.5px] leading-relaxed text-stone-600">{isHi ? 'तैयार थाली चुनें या अपनी पसंद की सामग्री जोड़ें।' : 'Pick a ready thali or add the items you want.'}</p>
+                <div className="mt-4 space-y-2">
+                  {combos.slice(0, 2).map((c) => (
+                    <button key={c.id || c.slug} type="button" onClick={() => setBooking({ combo: c })} className="group flex w-full cursor-pointer items-center gap-3 rounded-2xl border border-cream-line bg-cream/50 p-3 text-left transition hover:border-honey-300 hover:bg-white">
+                      <span className="text-[22px]" aria-hidden="true">{c.emoji || '🪔'}</span>
+                      <span className="min-w-0 flex-1 truncate text-[14.5px] font-semibold text-leaf-900">{lang === 'en' && c.title_en ? c.title_en : c.title}</span>
+                      <span className="shrink-0 text-[14.5px] font-bold text-leaf-800">{money(c.price)}</span>
+                      <Icon name="arrow" className="h-4 w-4 shrink-0 text-leaf-600 transition group-hover:translate-x-0.5" strokeWidth={2.2} />
                     </button>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => setBooking({
-                      basket: {
-                        items: selectedBasketList,
-                        total: totalBasketPrice,
-                        title: lang === 'hi' ? `मंदिर चढ़ावा (${totalBasketCount} पवित्र सामग्रियां)` : `Temple Offering (${totalBasketCount} sacred items)`
-                      }
-                    })}
-                    className="w-full py-3 rounded-2xl bg-gradient-to-r from-[#D9A441] to-[#B3832B] text-[#183C2B] font-extrabold text-xs uppercase tracking-wider cursor-pointer border-0 shadow-md hover:brightness-105 transition-all flex items-center justify-center gap-2"
-                  >
-                    <span>{lang === 'hi' ? 'संकल्प करें (चढ़ावा चढ़ाएं) →' : 'Proceed to Sankalp →'}</span>
-                  </button>
+                  ))}
                 </div>
-              )}
-            </div>
-
-            {historyText && (
-              <div className="p-6 rounded-3xl bg-white border border-[#DDEBD5] shadow-sm" translate="no">
-                <h2 className="font-serif text-base font-bold text-[#183C2B] mt-0 mb-2">
-                  {lang === 'hi' ? 'मंदिर का पौराणिक महात्म्य' : 'Sacred Significance & History'}
-                </h2>
-                <p className="text-xs text-slate-600 leading-relaxed m-0" translate="no" style={showMore ? undefined : { display: '-webkit-box', WebkitLineClamp: 5, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{historyText}</p>
-                <button type="button" onClick={() => setShowMore((v) => !v)} aria-expanded={showMore} className="mt-2 text-xs font-bold text-[#164B32] bg-transparent border-0 p-0 cursor-pointer underline">
-                  {showMore ? (lang === 'hi' ? 'कम दिखाएं' : 'Show less') : (lang === 'hi' ? 'और पढ़ें' : 'Read more')}
-                </button>
-              </div>
-            )}
-
-            {aarti.length > 0 && (
-              <div className="p-6 rounded-3xl bg-white border border-[#DDEBD5] shadow-sm" translate="no">
-                <h2 className="font-serif text-base font-bold text-[#183C2B] mt-0 mb-3">
-                  {lang === 'hi' ? 'दैनिक आरती समय' : 'Daily Aarti Timings'}
-                </h2>
-                <ul className="list-none p-0 m-0 space-y-2 text-xs text-slate-600" translate="no">
-                  {aarti.map((a) => {
-                    const aName = lang === 'en' ? (AARTI_TRANSLATIONS[a.name] || a.name_en || a.name) : a.name;
-                    const aTime = lang === 'en' ? (AARTI_TRANSLATIONS[a.time] || a.time) : a.time;
+              </>
+            ) : (
+              <>
+                <ul className="m-0 max-h-56 list-none space-y-1 overflow-y-auto p-0 pr-1 [scrollbar-width:thin]">
+                  {selectedBasketList.map((it) => {
+                    const itemTitle = lang === 'en' && it.title_en ? it.title_en : it.title;
                     return (
-                      <li key={a.name} className="flex justify-between gap-3 py-1 border-b border-slate-100 last:border-0">
-                        <span>{aName}</span>
-                        <b className="text-[#164B32]">{aTime}</b>
+                      <li key={it.id || it.key} className="flex items-center justify-between gap-2 border-b border-cream-line py-2 text-[14.5px] last:border-0">
+                        <span className="flex min-w-0 items-center gap-2"><span aria-hidden="true">{it.emoji || '🪔'}</span><span className="truncate font-medium text-stone-800" title={itemTitle}>{itemTitle}</span></span>
+                        <span className="flex shrink-0 items-center gap-2"><span className="text-stone-500">×{it.quantity}</span><b className="text-leaf-800">{money(it.price * it.quantity)}</b></span>
                       </li>
                     );
                   })}
                 </ul>
-              </div>
+                <div className="mt-3 flex items-end justify-between border-t border-dashed border-cream-line pt-3">
+                  <div>
+                    <span className="block text-[13px] text-stone-500">{isHi ? 'कुल दक्षिणा' : 'Total'}</span>
+                    <span className="font-serif text-[26px] font-bold leading-none text-leaf-800">{money(totalBasketPrice)}</span>
+                  </div>
+                  <button type="button" onClick={() => setBasket({})} className="cursor-pointer border-0 bg-transparent p-0 text-[14px] font-semibold text-stone-500 underline-offset-4 hover:text-rose-600 hover:underline">{isHi ? 'खाली करें' : 'Clear'}</button>
+                </div>
+                <Button onClick={bookBasket} size="lg" icon="diya" arrow className="mt-4 w-full">{isHi ? 'संकल्प करें' : 'Continue to sankalp'}</Button>
+              </>
             )}
+          </div>
 
-            {effectiveTemple.live_url && (
-              <a href={effectiveTemple.live_url} target="_blank" rel="noopener noreferrer" className="block text-center p-3.5 rounded-2xl bg-[#164B32] text-[#FFFDF5] text-xs font-bold no-underline shadow-md hover:bg-[#520C1F] transition-all">
-                {lang === 'hi' ? '▶ लाइव दर्शन देखें' : '▶ Watch Live Darshan'}
-              </a>
-            )}
-
-            {priests.length > 0 && (
-              <div className="p-6 rounded-3xl bg-white border border-[#DDEBD5] shadow-sm" translate="no">
-                <h2 className="font-serif text-base font-bold text-[#183C2B] mt-0 mb-3">
-                  {lang === 'hi' ? 'तीर्थ पुरोहित परिवार' : 'Temple Purohit Council'}
-                </h2>
-                <ul className="list-none p-0 m-0 space-y-3 text-xs text-slate-600" translate="no">
-                  {priests.map((p) => {
-                    const pName = lang === 'en' ? (p.name_en || p.name) : p.name;
-                    const pRole = lang === 'en' ? (PRIEST_ROLE_TRANSLATIONS[p.role] || p.role_en || p.role) : p.role;
-                    const pExp = p.years_experience || p.exp;
-                    const expText = pExp ? (lang === 'hi' ? ` · ${pExp} वर्ष अनुभव` : (typeof pExp === 'number' ? ` · ${pExp} yrs exp` : ` · ${PRIEST_ROLE_TRANSLATIONS[pExp] || pExp}`)) : '';
-                    return (
-                      <li key={p.id || p.name} className="pb-2 border-b border-slate-100 last:border-0">
-                        <b className="text-[#183C2B]">{pName}</b>
-                        {pRole && <span className="text-[11px] text-[#A77B25] font-medium ml-1.5">({pRole})</span>}
-                        {p.verified && <span className="text-emerald-700 font-bold ml-1">{lang === 'hi' ? '✓ सत्यापित' : '✓ Verified'}</span>}
-                        {expText && <span className="text-slate-500">{expText}</span>}
-                        {p.bio && <span className="block text-slate-500 text-[11px] mt-0.5">{lang === 'en' && p.bio_en ? p.bio_en : p.bio}</span>}
-                      </li>
-                    );
-                  })}
-                </ul>
-              </div>
-            )}
-
-            {/* Sacred Sanctum Guarantees & Trust Assurance Card */}
-            <div className="p-6 rounded-3xl bg-gradient-to-b from-[#FFFDF5] to-amber-50/50 border border-[#DDEBD5] shadow-sm" translate="no">
-              <h3 className="font-serif text-sm font-bold text-[#183C2B] mt-0 mb-3 flex items-center gap-2">
-                <span>🛡️</span>
-                <span>{lang === 'hi' ? 'शास्त्रसम्मत एवं 100% प्रामाणिक सेवा' : 'Vedic & 100% Authentic Assurance'}</span>
-              </h3>
-              <ul className="list-none p-0 m-0 space-y-3 text-xs text-slate-600">
-                <li className="flex items-start gap-2.5">
-                  <span className="text-base leading-none shrink-0">📹</span>
-                  <div>
-                    <b className="text-[#164B32] block">{lang === 'hi' ? 'WhatsApp वीडियो प्रमाण' : 'Recorded Video Proof'}</b>
-                    <span className="text-[11px] text-slate-500">
-                      {lang === 'hi' ? 'आपके नाम व गोत्र से गर्भगृह में अर्पण का स्पष्ट वीडियो।' : 'Sanctum offering video with your name and gotra.'}
-                    </span>
-                  </div>
-                </li>
-                <li className="flex items-start gap-2.5">
-                  <span className="text-base leading-none shrink-0">🕉️</span>
-                  <div>
-                    <b className="text-[#164B32] block">{lang === 'hi' ? 'शास्त्रसम्मत वैदिक संकल्प' : 'Vedic Sankalp Tradition'}</b>
-                    <span className="text-[11px] text-slate-500">
-                      {lang === 'hi' ? 'मंदिर के अधिकृत व वरिष्ठ तीर्थ पुरोहितों द्वारा संपन्न।' : 'Conducted by authorized sanctum head priests.'}
-                    </span>
-                  </div>
-                </li>
-                <li className="flex items-start gap-2.5">
-                  <span className="text-base leading-none shrink-0">📦</span>
-                  <div>
-                    <b className="text-[#164B32] block">{lang === 'hi' ? 'पवित्र महाप्रसाद वितरण' : 'Sacred Prasad at Doorstep'}</b>
-                    <span className="text-[11px] text-slate-500">
-                      {lang === 'hi' ? 'गंगाजल, भस्म व रक्षासूत्र सुरक्षित आपके पते पर।' : 'Holy Gangajal, energized bhasma & holy thread.'}
-                    </span>
-                  </div>
-                </li>
-                <li className="flex items-start gap-2.5">
-                  <span className="text-base leading-none shrink-0">🪙</span>
-                  <div>
-                    <b className="text-[#164B32] block">{lang === 'hi' ? 'वॉलेट सुरक्षा एवं पारदर्शिता' : 'Direct Wallet Ledger'}</b>
-                    <span className="text-[11px] text-slate-500">
-                      {lang === 'hi' ? 'पारदर्शी दक्षिणा और तत्काल सेवा पुष्टिकरण।' : 'Transparent dakshina with instant receipt.'}
-                    </span>
-                  </div>
-                </li>
+          {aarti.length > 0 && (
+            <div className={sideCard} translate="no">
+              <h2 className={sideTitle}><span className={sideIcon}><Icon name="diya" className="h-[18px] w-[18px]" strokeWidth={2} /></span>{isHi ? 'दैनिक आरती समय' : 'Daily aarti timings'}</h2>
+              <ul className="m-0 list-none space-y-2 p-0">
+                {aarti.map((a) => (
+                  <li key={a.name} className="flex items-center justify-between gap-3 rounded-xl bg-cream/60 px-3.5 py-2.5 text-[14.5px]">
+                    <span className="font-medium text-stone-700">{lang === 'en' ? (AARTI_TRANSLATIONS[a.name] || a.name_en || a.name) : a.name}</span>
+                    <b className="shrink-0 text-leaf-800">{lang === 'en' ? (AARTI_TRANSLATIONS[a.time] || a.time) : a.time}</b>
+                  </li>
+                ))}
               </ul>
             </div>
+          )}
+
+          <div className="rounded-[24px] bg-[radial-gradient(120%_90%_at_100%_0%,#3E7A1E_0%,#1F4A12_55%,#173A0E_100%)] p-5 text-white shadow-[0_24px_44px_-28px_rgba(24,62,17,0.9)] sm:p-6" translate="no">
+            <h3 className="!m-0 !mb-4 flex items-center gap-2.5 font-serif !text-[19px] !font-bold !text-white"><Icon name="shield" className="h-5 w-5 text-honey-300" strokeWidth={2} />{isHi ? 'आपकी सेवा, पूरी पारदर्शिता से' : 'Your seva, fully transparent'}</h3>
+            <ul className="m-0 list-none space-y-3 p-0">
+              {[
+                ['play', isHi ? 'वीडियो प्रमाण' : 'Video proof', isHi ? 'आपके नाम-गोत्र के साथ अर्पण का वीडियो।' : 'A video of the offering with your name and gotra.'],
+                ['user', isHi ? 'वैदिक संकल्प' : 'Vedic sankalp', isHi ? 'आपके नाम व गोत्र से।' : 'In your name and gotra.'],
+                ['gift', isHi ? 'प्रसाद घर तक' : 'Prasad at home', isHi ? 'गंगाजल, भस्म व रक्षासूत्र।' : 'Gangajal, bhasma and holy thread.'],
+                ['wallet', isHi ? 'वॉलेट से भुगतान' : 'Wallet payment', isHi ? 'तुरंत रसीद।' : 'Instant receipt.'],
+              ].map(([ic, t, d]) => (
+                <li key={t} className="flex items-start gap-3">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/10 text-honey-200 ring-1 ring-white/15"><Icon name={ic} className="h-[18px] w-[18px]" strokeWidth={2} /></span>
+                  <span><b className="block text-[15px]">{t}</b><span className="text-[13.5px] text-white/75">{d}</span></span>
+                </li>
+              ))}
+            </ul>
           </div>
         </aside>
       </div>
 
-      {/* STICKY / FLOATING CUSTOM OFFERING BASKET BAR */}
+      {/* basket bar: always on phones/tablets once something is picked; on desktop the side card does this job */}
       {totalBasketCount > 0 && (
-        <div
-          className="floating-basket-bar fixed bottom-4 left-4 right-4 max-w-4xl mx-auto z-40 bg-[#164B32] text-white p-4 sm:p-5 rounded-3xl shadow-2xl border-2 border-[#D9A441] flex items-center justify-between gap-4 flex-wrap sm:flex-nowrap backdrop-blur-md animate-fade-in"
-          translate="no"
-        >
-          <div className="min-w-0">
-            <div className="flex items-center gap-2 mb-1">
-              <span className="text-xl">🧺</span>
-              <b className="text-sm font-bold text-amber-300">
-                {lang === 'hi'
-                  ? `चढ़ावा बास्केट: ${totalBasketCount} सामग्रियां चयनित`
-                  : `Offering Basket: ${totalBasketCount} items selected`}
-              </b>
+        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-cream-line bg-white/95 px-4 py-3 shadow-[0_-12px_30px_-20px_rgba(24,62,17,0.5)] backdrop-blur motion-safe:animate-[sheetUp_0.35s_ease-out] lg:hidden" translate="no">
+          <div className="mx-auto flex max-w-[720px] items-center justify-between gap-3">
+            <div className="flex min-w-0 items-center gap-3">
+              <span className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-leaf-50 text-leaf-700 ring-1 ring-inset ring-leaf-200">
+                <Icon name="bag" className="h-5 w-5" strokeWidth={2} />
+                <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-leaf-600 px-1 text-[12px] font-bold text-white">{totalBasketCount}</span>
+              </span>
+              <div className="min-w-0">
+                <span className="block text-[13px] text-stone-500">{isHi ? 'कुल दक्षिणा' : 'Total'}</span>
+                <b className="font-serif text-[21px] text-leaf-900">{money(totalBasketPrice)}</b>
+              </div>
             </div>
-            <div className="flex flex-wrap gap-1.5 max-h-12 overflow-y-auto scrollbar-none">
-              {selectedBasketList.map((it) => {
-                const itemTitle = lang === 'en' && it.title_en ? it.title_en : it.title;
-                return (
-                  <span key={it.id || it.title} className="text-[11px] px-2 py-0.5 rounded-full bg-white/15 text-slate-100 border border-white/20 whitespace-nowrap">
-                    {it.emoji} {itemTitle} × {it.quantity}
-                  </span>
-                );
-              })}
-            </div>
-          </div>
-
-          <div className="flex items-center gap-3 shrink-0 ml-auto sm:ml-0">
-            <div className="text-right">
-              <span className="text-[10px] text-amber-200 block uppercase tracking-wider">{lang === 'hi' ? 'कुल दक्षिणा' : 'Total Dakshina'}</span>
-              <span className="text-lg sm:text-xl font-black text-amber-300">{money(totalBasketPrice)}</span>
-            </div>
-            <button
-              type="button"
-              onClick={() => setBooking({
-                basket: {
-                  items: selectedBasketList,
-                  total: totalBasketPrice,
-                  title: lang === 'hi' ? `मंदिर चढ़ावा (${totalBasketCount} पवित्र सामग्रियां)` : `Temple Offering (${totalBasketCount} sacred items)`
-                }
-              })}
-              className="px-6 py-3 rounded-full bg-gradient-to-r from-[#D9A441] to-[#B3832B] text-[#183C2B] font-extrabold text-xs sm:text-sm uppercase tracking-wider cursor-pointer border-0 shadow-lg hover:brightness-105 active:scale-95 transition-all"
-            >
-              {lang === 'hi' ? 'चढ़ावा संकल्प लें →' : 'Proceed with Offering →'}
-            </button>
+            <Button onClick={bookBasket} icon="diya" className="shrink-0">{isHi ? 'संकल्प करें' : 'Continue'}</Button>
           </div>
         </div>
       )}

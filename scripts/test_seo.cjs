@@ -1,7 +1,7 @@
 // SEO contract for page titles, robots rules and private pages. Run with: npm run test:seo
 const fs = require('fs'), path = require('path'), assert = require('assert');
 const { parseHTML } = require('linkedom');
-const SRC = fs.readFileSync(path.resolve(__dirname, '..', 'website/frontend/js/seo.js'), 'utf8');
+const SRC = fs.readFileSync(path.resolve(__dirname, '..', 'website/frontend/src/lib/seo.js'), 'utf8');
 const failures = [];
 const check = (name, fn) => { try { fn(); console.log('PASS', name); } catch (e) { failures.push(name); console.log('FAIL', name, '-', String(e.message).split('\n')[0]); } };
 

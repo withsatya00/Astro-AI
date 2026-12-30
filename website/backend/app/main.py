@@ -11,7 +11,7 @@ from pathlib import Path
 import time
 from packages.core.logging import logger
 from packages.database.session import init_db
-from website.backend.app.api import health, astrologers, calculators, horoscope, charts, auth, wallet, reports, voice, mandir, marketplace, notifications, rewards, cart, seller, shop_admin, verify, experience, gau_sewa, bhakti, bhakti_content, bhakti_gita, bhakti_radio, bhakti_temples, bhakti_vedanta, bhakti_guide, bhakti_calendar, events, companion
+from website.backend.app.api import admin_auth, health, astrologers, calculators, horoscope, charts, auth, wallet, reports, voice, mandir, marketplace, notifications, rewards, cart, seller, shop_admin, verify, experience, gau_sewa, bhakti, bhakti_content, bhakti_gita, bhakti_radio, bhakti_temples, bhakti_vedanta, bhakti_guide, bhakti_calendar, events, companion
 
 app = FastAPI(
     title="Astro Jyotish Website Backend",
@@ -102,6 +102,7 @@ app.include_router(wallet.router, prefix=API_V1_PREFIX)
 app.include_router(reports.router, prefix=API_V1_PREFIX)
 app.include_router(voice.router, prefix=API_V1_PREFIX)
 app.include_router(mandir.router, prefix=API_V1_PREFIX)
+app.include_router(admin_auth.router, prefix=API_V1_PREFIX)
 app.include_router(marketplace.router, prefix=API_V1_PREFIX)
 app.include_router(notifications.router, prefix=API_V1_PREFIX)
 app.include_router(companion.router, prefix=API_V1_PREFIX)

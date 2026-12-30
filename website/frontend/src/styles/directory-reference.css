@@ -96,12 +96,12 @@
 }
 
 .dir-dev-muted {
-  font-size: 11.5px;
+  font-size: 12.5px;
   color: #CBD5E1;
 }
 
 .dir-dev-bold {
-  font-size: 12px;
+  font-size: 13.5px;
   font-weight: 700;
   color: #FDE68A;
   letter-spacing: 0.02em;
@@ -117,7 +117,7 @@
 .dir-eyebrow-gold {
   color: #E5C158;
   font-family: var(--font-serif, Georgia, serif);
-  font-size: 11.5px;
+  font-size: 12.5px;
   font-weight: 700;
   letter-spacing: 0.22em;
   text-transform: uppercase;
@@ -158,7 +158,7 @@
   border-radius: 9999px;
   padding: 7px 14px;
   color: #F8FAFC;
-  font-size: 11.5px;
+  font-size: 12.5px;
   font-weight: 500;
   backdrop-filter: blur(6px);
 }
@@ -269,14 +269,14 @@
 
 .dir-help-text strong {
   display: block;
-  font-size: 12px;
+  font-size: 13.5px;
   color: #1E1B4B;
   line-height: 1.2;
 }
 
 .dir-help-text small {
   display: block;
-  font-size: 11.5px;
+  font-size: 12.5px;
   color: #B45309;
   font-weight: 600;
 }
@@ -295,7 +295,7 @@
   border: 1px solid #D8CCB5;
   border-radius: 10px;
   padding: 0 12px;
-  font-size: 12px;
+  font-size: 13.5px;
   color: #334155;
   outline: none;
   cursor: pointer;
@@ -325,7 +325,7 @@
   border: 1px solid #E2D6C0;
   border-radius: 9999px;
   color: #475569;
-  font-size: 12px;
+  font-size: 13.5px;
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
@@ -369,7 +369,7 @@
   align-items: center;
   gap: 6px;
   font-family: var(--font-serif, Georgia, serif);
-  font-size: 11.5px;
+  font-size: 12.5px;
   font-weight: 700;
   letter-spacing: 0.18em;
   color: #B45309;
@@ -408,7 +408,7 @@
 
 .dir-seal-text span {
   display: block;
-  font-size: 11.5px;
+  font-size: 12.5px;
   color: #854D0E;
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -417,7 +417,7 @@
 .dir-seal-text strong {
   display: block;
   font-family: var(--font-serif, Georgia, serif);
-  font-size: 11.5px;
+  font-size: 12.5px;
   color: #4A0E17;
 }
 
@@ -437,7 +437,7 @@
   border: 1px solid #E2D6C0;
   border-radius: 9999px;
   color: #475569;
-  font-size: 12px;
+  font-size: 13.5px;
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
@@ -532,7 +532,7 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 11.5px;
+  font-size: 12.5px;
   font-weight: 700;
   padding: 2px 7px;
   border-radius: 9999px;
@@ -593,7 +593,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 11.5px;
+  font-size: 12.5px;
   color: #64748B;
   border-bottom: 1px solid #F1ECE0;
   padding-bottom: 8px;
@@ -608,13 +608,13 @@
   color: #F59E0B;
 }
 
-.ac-ref-revcount { font-size: 11.5px;
+.ac-ref-revcount { font-size: 12.5px;
 }
 
-.ac-ref-exp { font-size: 11.5px;
+.ac-ref-exp { font-size: 12.5px;
 }
 
-.ac-ref-specialties { font-size: 11.5px;
+.ac-ref-specialties { font-size: 12.5px;
   color: #475569;
   line-height: 1.45;
   margin: 0;
@@ -631,7 +631,7 @@
   flex-wrap: wrap;
 }
 
-.ac-ref-lang-pill { font-size: 11.5px;
+.ac-ref-lang-pill { font-size: 12.5px;
   padding: 3px 8px;
   border-radius: 6px;
   background: #FAF6ED;
@@ -654,7 +654,7 @@
   color: #1E1B4B;
 }
 
-.ac-ref-rate small { font-size: 11.5px;
+.ac-ref-rate small { font-size: 12.5px;
   color: #64748B;
 }
 
@@ -673,7 +673,7 @@
   border: none;
   border-radius: 8px;
   padding: 6px 12px;
-  font-size: 11.5px;
+  font-size: 12.5px;
   font-weight: 600;
   cursor: pointer;
   transition: background 0.2s;
@@ -800,7 +800,7 @@
 }
 
 .dir-guarantee-desc {
-  font-size: 12.5px;
+  font-size: 13.5px;
   color: #6B5E50;
   line-height: 1.5;
   margin: 0 0 14px;
@@ -819,7 +819,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 12px;
+  font-size: 13.5px;
   font-weight: 600;
   color: #3B0612;
 }
@@ -834,7 +834,7 @@
   border-radius: 50%;
   background: #ECFDF5;
   color: #059669;
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 800;
   flex-shrink: 0;
 }
@@ -864,7 +864,7 @@
   display: inline-block;
   background: #D9A441;
   color: #2A050E;
-  font-size: 9.5px;
+  font-size: 11.5px;
   font-weight: 800;
   letter-spacing: 0.1em;
   padding: 2px 8px;
@@ -883,7 +883,7 @@
 }
 
 .dir-offer-desc {
-  font-size: 12px;
+  font-size: 13.5px;
   color: #E2D3BE;
   line-height: 1.45;
   margin: 0 0 16px;
@@ -967,7 +967,7 @@
 }
 
 .dir-guidance-desc {
-  font-size: 11.5px;
+  font-size: 12.5px;
   color: #F1E5D8;
   line-height: 1.5;
   margin: 0 0 18px;
@@ -984,7 +984,7 @@
   border: none;
   border-radius: 10px;
   padding: 10px 16px;
-  font-size: 12px;
+  font-size: 13.5px;
   font-weight: 700;
   cursor: pointer;
   transition: transform 0.2s, box-shadow 0.2s;
@@ -1033,7 +1033,7 @@
 }
 
 .dir-view-all-link {
-  font-size: 12px;
+  font-size: 13.5px;
   font-weight: 700;
   color: #4A0E17;
   text-decoration: none;
@@ -1075,7 +1075,7 @@
   border-radius: 50%;
   background: #FEF3C7;
   color: #92400E;
-  font-size: 11.5px;
+  font-size: 12.5px;
   font-weight: 700;
   display: grid;
   place-items: center;
@@ -1099,7 +1099,7 @@
 
 .dir-rank-info strong {
   display: block;
-  font-size: 12px;
+  font-size: 13.5px;
   color: #1E1B4B;
   white-space: nowrap;
   overflow: hidden;
@@ -1107,12 +1107,12 @@
 }
 
 .dir-rank-meta {
-  font-size: 11.5px;
+  font-size: 12.5px;
   color: #64748B;
 }
 
 .dir-rank-status {
-  font-size: 11.5px;
+  font-size: 12.5px;
   font-weight: 700;
 }
 
@@ -1155,7 +1155,7 @@
 }
 
 .dir-offer-desc {
-  font-size: 11.5px;
+  font-size: 12.5px;
   color: #64748B;
   line-height: 1.45;
   margin: 0 0 14px;
@@ -1255,7 +1255,7 @@
     padding-bottom: 4px;
   }
   .ac-ref-specialties {
-    font-size: 11.5px;
+    font-size: 12.5px;
     margin: 1px 0;
     min-height: unset;
     -webkit-line-clamp: 1;
@@ -1266,7 +1266,7 @@
   }
   .ac-ref-lang-pill {
     padding: 2px 6px;
-    font-size: 11.5px;
+    font-size: 12.5px;
   }
   .ac-ref-footer {
     padding-top: 6px;
@@ -1280,7 +1280,7 @@
   }
   .ac-ref-chat-btn, .ac-ref-call-btn {
     padding: 6px 12px;
-    font-size: 11.5px;
+    font-size: 12.5px;
   }
   .dir-dropdowns-row {
     display: grid !important;
@@ -1333,7 +1333,7 @@
   .dir-search-input-box input {
     flex: 1 !important;
     min-height: 34px !important;
-    font-size: 12.5px !important;
+    font-size: 13.5px !important;
     padding: 2px 4px !important;
     min-width: 0 !important;
     border: none !important;
@@ -1343,7 +1343,7 @@
   .dir-search-submit-btn {
     height: 36px !important;
     min-height: 36px !important;
-    font-size: 12px !important;
+    font-size: 13.5px !important;
     width: auto !important;
     padding: 0 14px !important;
     justify-content: center !important;
@@ -1373,12 +1373,12 @@
   }
   .dir-help-text strong {
     display: inline !important;
-    font-size: 12px !important;
+    font-size: 13.5px !important;
     margin-right: 6px !important;
   }
   .dir-help-text small {
     display: inline !important;
-    font-size: 12px !important;
+    font-size: 13.5px !important;
   }
   .dir-dropdowns-row {
     display: grid !important;
@@ -1391,7 +1391,7 @@
   .dir-select {
     height: 38px !important;
     min-height: 38px !important;
-    font-size: 12px !important;
+    font-size: 13.5px !important;
     padding: 0 8px !important;
     border-radius: 8px !important;
     background-color: #FFFFFF !important;
@@ -1415,7 +1415,7 @@
     min-height: 34px !important;
     height: 34px !important;
     padding: 0 12px !important;
-    font-size: 11.5px !important;
+    font-size: 12.5px !important;
     white-space: nowrap !important;
     flex-shrink: 0 !important;
     display: inline-flex !important;
@@ -1451,7 +1451,7 @@
     min-height: 36px !important;
     height: 36px !important;
     padding: 0 14px !important;
-    font-size: 12px !important;
+    font-size: 13.5px !important;
     flex: 1 !important;
     display: inline-flex !important;
     align-items: center !important;
@@ -1461,7 +1461,7 @@
   .dir-pager-container button {
     min-width: 36px !important;
     min-height: 36px !important;
-    font-size: 12.5px !important;
+    font-size: 13.5px !important;
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
@@ -1469,13 +1469,13 @@
   .shop-hero__actions .shop-btn {
     min-height: 38px !important;
     padding: 8px 14px !important;
-    font-size: 12px !important;
+    font-size: 13.5px !important;
   }
 }
 
 /* DIRECTORY CARD MIN READABLE */
 .ac-ref-card :is(.ac-ref-revcount, .ac-ref-exp, .ac-ref-specialties, .ac-ref-lang-pill, .ac-ref-rate small, span, b) {
-  font-size: 11.5px !important;
+  font-size: 12.5px !important;
 }
 
 /* ==========================================================================
@@ -1500,7 +1500,7 @@
     margin: 2px 0 4px !important;
   }
   .service-banner--astrologers .mandir-hero__copy p {
-    font-size: 11.5px !important;
+    font-size: 12.5px !important;
     line-height: 1.3 !important;
     margin: 0 0 8px !important;
     display: -webkit-box !important;
@@ -1514,7 +1514,7 @@
   }
   .service-banner--astrologers .shop-hero__actions .shop-btn {
     padding: 6px 12px !important;
-    font-size: 11.5px !important;
+    font-size: 12.5px !important;
     min-height: 32px !important;
     flex: 1 !important;
     justify-content: center !important;
@@ -1540,13 +1540,13 @@
     border-radius: 10px !important;
   }
   .dir-search-input-box input {
-    font-size: 12px !important;
+    font-size: 13.5px !important;
     min-height: 32px !important;
   }
   .dir-search-submit-btn {
     height: 32px !important;
     min-height: 32px !important;
-    font-size: 11.5px !important;
+    font-size: 12.5px !important;
     padding: 0 12px !important;
     border-radius: 8px !important;
   }
@@ -1565,7 +1565,7 @@
   .dir-select {
     height: 34px !important;
     min-height: 34px !important;
-    font-size: 11.5px !important;
+    font-size: 12.5px !important;
     padding: 0 6px !important;
     border-radius: 8px !important;
   }
@@ -1578,7 +1578,7 @@
     min-height: 28px !important;
     height: 28px !important;
     padding: 0 10px !important;
-    font-size: 11px !important;
+    font-size: 12.5px !important;
     border-radius: 9999px !important;
   }
 
@@ -1590,7 +1590,7 @@
     margin-bottom: 6px !important;
   }
   .dir-sec-eyebrow {
-    font-size: 9.5px !important;
+    font-size: 11.5px !important;
     margin-bottom: 2px !important;
   }
   .dir-sec-title {
@@ -1610,7 +1610,7 @@
   }
   .dir-subtab {
     padding: 4px 10px !important;
-    font-size: 11px !important;
+    font-size: 12.5px !important;
     min-height: 26px !important;
     border-radius: 9999px !important;
   }
@@ -1669,7 +1669,7 @@
   .dir-cards-grid .home-ref-astro-status,
   .home-ref-astro-grid .home-ref-astro-status,
   .home-ref-astro-status {
-    font-size: 10px !important;
+    font-size: 12px !important;
     padding: 0 6px !important;
   }
   .dir-cards-grid .home-ref-astro-meta-row,
@@ -1678,14 +1678,14 @@
     display: flex !important;
     align-items: center !important;
     gap: 8px !important;
-    font-size: 11px !important;
+    font-size: 12.5px !important;
     color: #5C5248 !important;
     margin-bottom: 2px !important;
   }
   .dir-cards-grid .home-ref-astro-specs,
   .home-ref-astro-grid .home-ref-astro-specs,
   .home-ref-astro-specs {
-    font-size: 11px !important;
+    font-size: 12.5px !important;
     color: #786C5E !important;
     margin-bottom: 4px !important;
     white-space: nowrap !important;
@@ -1726,7 +1726,7 @@
   .home-ref-astro-grid .home-ref-astro-btn-chat,
   .home-ref-astro-btn-chat {
     padding: 5px 12px !important;
-    font-size: 11px !important;
+    font-size: 12.5px !important;
     height: 28px !important;
     min-height: 28px !important;
     border-radius: 9999px !important;

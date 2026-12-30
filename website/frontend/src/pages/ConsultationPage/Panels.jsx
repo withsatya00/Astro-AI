@@ -2,6 +2,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { copy } from './consultCopy.js';
 import { listAstrologers } from './consultApi.js';
+import Icon from '../../components/ui/Icon.jsx';
+import { CrGlyph } from './ChatThread.jsx';
 
 export const nameOf = (a, lang) => (lang === 'hi' && a.name_hi) || a.name;
 export const titleOf = (a, lang) => (lang === 'hi' && a.title_hi) || a.title;
@@ -20,24 +22,60 @@ export function Badge({ astro, lang }) {
 // The astrologer's profile, shown beside the chat on large screens and in a sheet on phones.
 export function ProfileCard({ astro, lang }) {
   const c = copy(lang);
-  const bio = (lang === 'hi' && astro.bio_hi) || astro.bio;
+  const hi = lang === 'hi';
+  const bio = (hi && astro.bio_hi) || astro.bio;
+  const rated = Number(astro.review_count) > 0;
+  const sessions = Number(astro.consultations_count) || 0;
+  const stats = [
+    [<Icon key="i" name="star" className="cr-stat-ic" strokeWidth={2} />, c.rating, rated ? Number(astro.rating).toFixed(1) : (hi ? 'नए' : 'New')],
+    [<CrGlyph key="i" name="award" className="cr-stat-ic" />, c.experience, `${astro.experience_years}+ ${hi ? 'वर्ष' : 'Yrs'}`],
+    ...(sessions > 0 ? [[<CrGlyph key="i" name="layers" className="cr-stat-ic" />, hi ? 'परामर्श' : 'Sessions', `${sessions.toLocaleString('en-IN')}+`]] : []),
+  ];
+  const online = astro.availability === 'online';
   return (
     <div className="cr-profile-card">
-      <img src={astro.avatar} alt={nameOf(astro, lang)} width="104" height="104" onError={(e) => { e.currentTarget.src = '/assets/portraits/default-avatar.svg'; }} />
-      <h2>{nameOf(astro, lang)}</h2>
-      <Badge astro={astro} lang={lang} />
-      <p className="cr-role">{titleOf(astro, lang)}</p>
-      <dl className="cr-stats">
-        <div><dt>{c.rating}</dt><dd>★ {Number(astro.rating).toFixed(1)}</dd></div>
-        <div><dt>{c.experience}</dt><dd>{astro.experience_years} {c.years}</dd></div>
-        <div><dt>{c.languages}</dt><dd>{(astro.languages || []).slice(0, 3).join(', ')}</dd></div>
+      <div className="cr-profile-head">
+        <span className="cr-profile-photo">
+          <img src={astro.avatar} alt={nameOf(astro, lang)} width="96" height="96" onError={(e) => { e.currentTarget.src = '/assets/portraits/default-avatar.svg'; }} />
+          {online && <i className="cr-profile-live" aria-hidden="true" />}
+        </span>
+        <div className="cr-profile-id">
+          <h2>{nameOf(astro, lang)}</h2>
+          <Badge astro={astro} lang={lang} />
+          <p className="cr-role">{titleOf(astro, lang)}</p>
+        </div>
+      </div>
+
+      <dl className={`cr-stats cols-${stats.length}`}>
+        {stats.map(([icon, label, value]) => (
+          <div key={label}>{icon}<dd>{value}</dd><dt>{label}</dt></div>
+        ))}
       </dl>
-      {(astro.specialties || []).length > 0 && (
-        <section><h3>{c.specialties}</h3><ul className="cr-chips-static">{astro.specialties.map((s) => <li key={s}>{s}</li>)}</ul></section>
+
+      {(astro.languages || []).length > 0 && (
+        <section className="cr-sec">
+          <h3><Icon name="globe" className="cr-sec-ic" strokeWidth={2} />{c.languages}</h3>
+          <ul className="cr-lang">{astro.languages.map((l) => <li key={l}><Icon name="language" className="cr-ic" strokeWidth={2} />{l}</li>)}</ul>
+        </section>
       )}
-      {bio && <section><h3>{c.about}</h3><p className="cr-bio">{bio}</p></section>}
-      <div className="cr-private"><span aria-hidden="true">🔒</span><span><b>{c.private}</b><small>{c.privateSub}</small></span></div>
-      <p className="cr-fine">✦ Rate: ₹{Math.round(astro.price_per_minute || 20)}/minute</p>
+      {(astro.specialties || []).length > 0 && (
+        <section className="cr-sec">
+          <h3><Icon name="star" className="cr-sec-ic" strokeWidth={2} />{c.specialties}</h3>
+          <ul className="cr-spec">{astro.specialties.map((sp) => <li key={sp}><Icon name="lotus" className="cr-ic" strokeWidth={1.8} /><span>{sp}</span></li>)}</ul>
+        </section>
+      )}
+      {bio && (
+        <section className="cr-sec cr-bio-sec">
+          <h3><Icon name="user" className="cr-sec-ic" strokeWidth={2} />{c.about}</h3>
+          <p className="cr-bio">{bio}</p>
+        </section>
+      )}
+
+      <div className="cr-private">
+        <span className="cr-private-ic" aria-hidden="true"><Icon name="shield" className="cr-ic-lg" strokeWidth={1.8} /></span>
+        <span><b>{c.private}</b><small>{c.privateSub}</small></span>
+      </div>
+      <p className="cr-rate-box"><span><Icon name="wallet" className="cr-ic" strokeWidth={2} />{hi ? 'परामर्श शुल्क' : 'Consultation Fee'}</span><b>₹{Math.round(astro.price_per_minute || 20)}<small>/{hi ? 'मिनट' : 'min'}</small></b></p>
     </div>
   );
 }

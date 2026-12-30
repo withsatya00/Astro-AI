@@ -51,7 +51,7 @@
 
 .calc-ref-hero-eyebrow {
   color: #D9A441;
-  font-size: 11.5px;
+  font-size: 12.5px;
   font-weight: 800;
   letter-spacing: 0.18em;
   text-transform: uppercase;
@@ -92,12 +92,12 @@
 }
 
 .calc-ref-badge-item strong {
-  font-size: 11.5px;
+  font-size: 12.5px;
   color: #FFFFFF;
 }
 
 .calc-ref-badge-item small {
-  font-size: 11.5px;
+  font-size: 12.5px;
   color: #E6D2B5;
 }
 
@@ -211,7 +211,7 @@
 }
 
 .calc-ref-card-desc {
-  font-size: 12.5px;
+  font-size: 13.5px;
   color: #635359;
   line-height: 1.55;
   margin: 0 0 18px;
@@ -223,7 +223,7 @@
   border: none;
   border-radius: 8px;
   padding: 9px 18px;
-  font-size: 12.5px;
+  font-size: 13.5px;
   font-weight: 700;
   display: inline-flex;
   align-items: center;
@@ -289,7 +289,7 @@
 }
 
 .calc-ref-why-col p {
-  font-size: 11.5px;
+  font-size: 12.5px;
   color: #726268;
   margin: 0;
   line-height: 1.4;
@@ -327,7 +327,7 @@
     font-size: 13.5px;
   }
   .calc-ref-card-desc {
-    font-size: 11.5px;
+    font-size: 12.5px;
     line-height: 1.35;
   }
   .calc-ref-why-box {
@@ -357,12 +357,12 @@
     border-radius: 8px !important;
   }
   .calc-ref-card-title {
-    font-size: 11.5px !important;
+    font-size: 12.5px !important;
     line-height: 1.2 !important;
     margin-bottom: 4px !important;
   }
   .calc-ref-card-desc {
-    font-size: 12px !important;
+    font-size: 13.5px !important;
     line-height: 1.3 !important;
     margin-bottom: 8px !important;
     display: -webkit-box !important;
@@ -371,7 +371,7 @@
     overflow: hidden !important;
   }
   .calc-ref-card-btn {
-    font-size: 12px !important;
+    font-size: 13.5px !important;
     padding: 4px 6px !important;
   }
 }

@@ -1,6 +1,6 @@
 import React, { Suspense, lazy } from 'react';
 import { useAuth } from './context/AuthContext.jsx';
-import { BrowserRouter, Routes, Route, Link } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Link, useLocation, useNavigationType } from 'react-router-dom';
 import Layout from './layouts/Layout.jsx';
 import { Analytics } from './analytics.jsx';
 import { CartSync } from './pages/AstroMallPage/CartSync.jsx';
@@ -19,7 +19,8 @@ import ConsultationRoom from './pages/ConsultationPage/ConsultationRoom.jsx';
 import WalletPage from './pages/WalletPage/WalletPage.jsx';
 import UserProfilePage from './pages/ProfilePage/UserProfilePage.jsx';
 import AuthPage from './pages/AuthPage/AuthPage.jsx';
-import PanchangAndHoroscope from './pages/HomePage/PanchangAndHoroscope.jsx';
+import RashiphalDedicatedPage from './pages/VedicTools/RashiphalPage.jsx';
+import PanchangDedicatedPage from './pages/VedicTools/PanchangPage.jsx';
 const BhaktiLayout = lazy(() => import('./pages/BhaktiPage/BhaktiLayout.jsx'));
 const BhaktiHome = lazy(() => import('./pages/BhaktiPage/BhaktiHome.jsx'));
 const NaamJaap = lazy(() => import('./pages/BhaktiPage/NaamJaap.jsx'));
@@ -29,6 +30,9 @@ const AartiDetail = lazy(() => import('./pages/BhaktiPage/AartiDetail.jsx'));
 const GitaHome = lazy(() => import('./pages/BhaktiPage/GitaHome.jsx'));
 const GitaChapter = lazy(() => import('./pages/BhaktiPage/GitaChapter.jsx'));
 const BhajanRadio = lazy(() => import('./pages/BhaktiPage/BhajanRadio.jsx'));
+const JanamKundliPage = lazy(() => import('./pages/VedicTools/JanamKundliPage.jsx'));
+const KundaliMilanPage = lazy(() => import('./pages/VedicTools/KundaliMilanPage.jsx'));
+const PalmistryPage = lazy(() => import('./pages/VedicTools/PalmistryPage.jsx'));
 const MandirList = lazy(() => import('./pages/BhaktiPage/MandirList.jsx'));
 const MandirDetail = lazy(() => import('./pages/BhaktiPage/MandirDetail.jsx'));
 const ShankaracharyaPage = lazy(() => import('./pages/BhaktiPage/ShankaracharyaPage.jsx'));
@@ -78,11 +82,24 @@ class GlobalErrorBoundary extends React.Component {
   }
 }
 
+// Every new page opens at the top (footer and menu links used to land at the old scroll position).
+// Back / forward keep the browser's own position, and #anchor links still jump to their section.
+function ScrollToTop() {
+  const { pathname, hash } = useLocation();
+  const navType = useNavigationType();
+  React.useLayoutEffect(() => {
+    if (navType === 'POP' || hash) return;
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  }, [pathname]); // eslint-disable-line react-hooks/exhaustive-deps
+  return null;
+}
+
 export default function App() {
   return (
     <GlobalErrorBoundary>
       <BrowserRouter>
         <Analytics />
+        <ScrollToTop />
         <Layout>
           <CartSync />
           <Routes>
@@ -114,6 +131,9 @@ export default function App() {
           <Route path="/astro-mall/product/:id" element={<ProductDetailPage />} />
           <Route path="/mall/product/:id" element={<ProductDetailPage />} />
           <Route path="/calculators" element={<CalculatorsPage />} />
+          <Route path="/calculators/janam-kundli" element={<Suspense fallback={<div style={{ minHeight: '60vh' }} />}><JanamKundliPage /></Suspense>} />
+          <Route path="/calculators/kundali-milan" element={<Suspense fallback={<div style={{ minHeight: '60vh' }} />}><KundaliMilanPage /></Suspense>} />
+          <Route path="/calculators/hast-rekha" element={<Suspense fallback={<div style={{ minHeight: '60vh' }} />}><PalmistryPage /></Suspense>} />
           <Route path="/calculators/:slug" element={<CalculatorsPage />} />
           <Route path="/rashiphal" element={<RashiphalDedicatedPage />} />
           <Route path="/panchang" element={<PanchangDedicatedPage />} />
@@ -149,30 +169,6 @@ export default function App() {
       </Layout>
     </BrowserRouter>
   </GlobalErrorBoundary>
-  );
-}
-
-function RashiphalDedicatedPage() {
-  return (
-    <div className="w-full min-w-0 max-w-full overflow-x-hidden bg-[#FAF7F2] py-8">
-      <div className="premium-page-banner max-w-7xl mx-auto px-4 mb-6">
-        <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[#3E0B18]">Daily Rashifal (दैनिक राशिफल)</h1>
-        <p className="text-xs sm:text-sm text-slate-600">Daily planetary transits, lucky numbers, colors, and astrological advice for all 12 signs.</p>
-      </div>
-      <PanchangAndHoroscope />
-    </div>
-  );
-}
-
-function PanchangDedicatedPage() {
-  return (
-    <div className="w-full min-w-0 max-w-full overflow-x-hidden bg-[#FAF7F2] py-8">
-      <div className="premium-page-banner max-w-7xl mx-auto px-4 mb-6">
-        <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[#3E0B18]">Aaj Ka Panchang (दैनिक पंचांग)</h1>
-        <p className="text-xs sm:text-sm text-slate-600">Accurate Vedic calendar timings: Tithi, Nakshatra, Yoga, Karana, Shubh Muhurat &amp; Rahukaal.</p>
-      </div>
-      <PanchangAndHoroscope />
-    </div>
   );
 }
 
@@ -234,7 +230,7 @@ function HomeView() {
           >
             <span className="text-2xl group-hover:scale-110 transition-transform">{card.icon}</span>
             <span className="font-bold text-xs sm:text-sm text-[#1E1B4B]">{card.label}</span>
-            <span className="text-[11px] text-slate-400">{card.desc}</span>
+            <span className="text-[12.5px] text-slate-400">{card.desc}</span>
           </Link>
         ))}
       </section>

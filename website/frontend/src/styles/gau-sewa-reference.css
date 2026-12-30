@@ -51,7 +51,7 @@
 
 .gs-ref-hero-eyebrow {
   color: #D9A441;
-  font-size: 11.5px;
+  font-size: 12.5px;
   font-weight: 800;
   letter-spacing: 0.2em;
   text-transform: uppercase;
@@ -102,7 +102,7 @@
 }
 
 .gs-ref-hero-trust {
-  font-size: 12px;
+  font-size: 13.5px;
   color: #E6D2B5;
   display: flex;
   align-items: center;
@@ -172,7 +172,7 @@
 .gs-trust-badge-card__title {
   color: #ffffff !important;
   font-family: inherit !important;
-  font-size: 0.78rem !important;
+  font-size: 13.5px !important;
   font-weight: 700 !important;
   line-height: 1.25 !important;
   white-space: normal !important;
@@ -182,7 +182,7 @@
 
 .gs-trust-badge-card__sub {
   color: #f1cf8b !important;
-  font-size: 0.66rem !important;
+  font-size: 12px !important;
   line-height: 1.2 !important;
   font-weight: 500 !important;
   white-space: normal !important;
@@ -200,10 +200,10 @@
     padding: 8px 12px !important;
   }
   .gs-trust-badge-card__title {
-    font-size: 0.76rem !important;
+    font-size: 13.5px !important;
   }
   .gs-trust-badge-card__sub {
-    font-size: 0.64rem !important;
+    font-size: 12px !important;
   }
 }
 
@@ -245,7 +245,7 @@
 
 .gs-ref-section-kicker {
   color: #92400E;
-  font-size: 11.5px;
+  font-size: 12.5px;
   font-weight: 800;
   letter-spacing: 0.18em;
   text-transform: uppercase;
@@ -327,7 +327,7 @@
 }
 
 .gs-ref-seva-desc {
-  font-size: 12px;
+  font-size: 13.5px;
   color: #635359;
   line-height: 1.45;
   margin: 0;
@@ -411,7 +411,7 @@
 }
 
 .gs-ref-step-text p {
-  font-size: 11.5px;
+  font-size: 12.5px;
   color: #6A5B60;
   margin: 0;
 }
@@ -454,7 +454,7 @@
 
 .gs-ref-gaushala-info p {
   margin: 0;
-  font-size: 12px;
+  font-size: 13.5px;
   color: #635359;
   line-height: 1.5;
 }
@@ -494,7 +494,7 @@
 }
 
 .gs-ref-updates-left span {
-  font-size: 11.5px;
+  font-size: 12.5px;
   color: #6A5B60;
 }
 
@@ -529,7 +529,7 @@
 
 .gs-ref-faq-a {
   padding: 0 18px 14px;
-  font-size: 12.5px;
+  font-size: 13.5px;
   color: #5A474D;
   line-height: 1.6;
   display: none;
@@ -554,7 +554,7 @@
 
 .gs-ref-form-kicker {
   color: #92400E;
-  font-size: 11.5px;
+  font-size: 12.5px;
   font-weight: 800;
   letter-spacing: 0.18em;
   text-transform: uppercase;
@@ -570,7 +570,7 @@
 }
 
 .gs-ref-form-sub {
-  font-size: 12px;
+  font-size: 13.5px;
   color: #635359;
   margin: 0 0 16px;
 }
@@ -588,7 +588,7 @@
 }
 
 .gs-ref-support-box strong {
-  font-size: 12.5px;
+  font-size: 13.5px;
   font-weight: 700;
   color: #2D0810;
   display: block;
@@ -596,7 +596,7 @@
 }
 
 .gs-ref-support-box p {
-  font-size: 11.5px;
+  font-size: 12.5px;
   color: #635359;
   margin: 0;
   line-height: 1.4;
@@ -604,7 +604,7 @@
 
 /* Amount field */
 .gs-ref-field-label {
-  font-size: 11.5px;
+  font-size: 12.5px;
   font-weight: 800;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -614,7 +614,7 @@
 }
 
 .gs-ref-field-sub {
-  font-size: 11.5px;
+  font-size: 12.5px;
   color: #726268;
   margin-bottom: 8px;
   display: block;
@@ -653,7 +653,7 @@
 }
 
 .gs-ref-amount-helper {
-  font-size: 11.5px;
+  font-size: 12.5px;
   color: #726268;
   margin: 0 0 14px;
 }
@@ -694,7 +694,7 @@
 }
 
 .gs-ref-input-label {
-  font-size: 12px;
+  font-size: 13.5px;
   font-weight: 600;
   color: #332128;
   margin-bottom: 4px;
@@ -721,7 +721,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 11.5px;
+  font-size: 12.5px;
   color: #635359;
   margin: 14px 0 18px;
   cursor: pointer;
@@ -737,7 +737,7 @@
 }
 
 .gs-ref-inclusions-title {
-  font-size: 12.5px;
+  font-size: 13.5px;
   font-weight: 700;
   color: #2D0810;
   margin: 0 0 8px;
@@ -753,7 +753,7 @@
 }
 
 .gs-ref-inclusion-item {
-  font-size: 11.5px;
+  font-size: 12.5px;
   color: #5A474D;
   display: flex;
   align-items: center;
@@ -813,7 +813,7 @@
 }
 
 .gs-ref-trust-footer {
-  font-size: 11.5px;
+  font-size: 12.5px;
   color: #726268;
   text-align: center;
   display: flex;

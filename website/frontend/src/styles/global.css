@@ -3,6 +3,12 @@
  */
 
 html { accent-color: var(--brand-primary); -webkit-tap-highlight-color: rgba(74, 27, 154, .14); }
+/* No rubber-band pull past the top or bottom of the page (also turns off pull-to-refresh on mobile). */
+html, body { overscroll-behavior: none; }
+/* Everything you can press shows the hand cursor; disabled controls show they can't be used. */
+button:not(:disabled), [role="button"], [role="option"], [role="tab"], [role="menuitem"], [role="radio"], [role="checkbox"], [role="switch"],
+summary, select, label[for], input[type="checkbox"], input[type="radio"], input[type="submit"], input[type="button"], input[type="file"], a[href] { cursor: pointer; }
+button:disabled, [aria-disabled="true"] { cursor: not-allowed; }
 ::selection { background: var(--brand-primary); color: #fff; }
 
 #app-root,
@@ -14,14 +20,6 @@ html { accent-color: var(--brand-primary); -webkit-tap-highlight-color: rgba(74,
   width: 100%;
   max-width: 100vw;
   position: relative;
-}
-
-#site-navbar-mount {
-  width: 100%;
-  flex-shrink: 0;
-  position: relative;
-  z-index: 50;
-  display: block !important;
 }
 
 .site-layout-outlet {

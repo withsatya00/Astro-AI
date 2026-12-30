@@ -1,0 +1,67 @@
+/* Global stylesheet entry, imported once from main.jsx.
+   Order is the cascade: later files override earlier ones, so do not reorder.
+   Page-only CSS (bhakti, home, directory, ...) is imported by its page component instead.
+   legacy/ holds styles of components from the old HTML site whose class names are still used by React markup. */
+
+@import "./tokens.css";
+@import "./design-system.css";
+@import "./reset.css";
+@import "./typography.css";
+@import "./global.css";
+@import "./utilities.css";
+@import "./legacy/Hero.css";
+@import "./legacy/TrustStats.css";
+@import "./legacy/CategoryCard.css";
+@import "./legacy/FeaturedAstrologers.css";
+@import "./legacy/AstrologerCard.css";
+@import "./legacy/AstrologerSearch.css";
+@import "./legacy/FeatureShortcuts.css";
+@import "./legacy/DailyHoroscope.css";
+@import "./legacy/PanchangPreview.css";
+@import "./legacy/Calculators.css";
+@import "./legacy/CalculatorsModal.css";
+@import "./legacy/WhyChoose.css";
+@import "./legacy/Testimonials.css";
+@import "./legacy/BlogCards.css";
+@import "./legacy/FAQAccordion.css";
+@import "./legacy/AppPromo.css";
+@import "./legacy/GlobalLoader.css";
+@import "./legacy/Toast.css";
+@import "./legacy/Modal.css";
+@import "../layouts/Layout.css";
+@import "./shop-ui.css";
+@import "../pages/AdminPage/AdminPage.css";
+@import "./legacy/ChadawaModal.css";
+@import "./styles.css";
+@import "./tailwind.css";
+@import "./responsive.css";
+@import "./premium.css";
+@import "./consultation.css";
+@import "./experience.css";
+@import "./account.css";
+@import "./polish.css";
+@import "./premium-features.css";
+@import "./profile-premium.css";
+@import "./legacy/AstrologerCardPremium.css";
+@import "./directory-premium.css";
+@import "./mandir-premium.css";
+@import "./gau-sewa.css";
+@import "./compact-premium.css";
+@import "./gau-sewa-editorial.css";
+@import "./catalogue-compact.css";
+@import "./detail-premium.css";
+@import "./service-banners.css";
+@import "./brand-polish.css";
+@import "./mall-premium.css";
+@import "./premium-system.css";
+@import "./sacred-premium.css";
+@import "./directory-reference.css";
+@import "./profile-reference.css";
+@import "./puja-reference.css";
+@import "./temple-puja-detail-reference.css";
+@import "./gau-sewa-reference.css";
+@import "./mall-reference.css";
+@import "./product-reference.css";
+@import "./calculators-reference.css";
+@import "./home-reference.css";
+@import "./week1-quality.css";

@@ -147,7 +147,7 @@ export default function WalletPage() {
               }}
             >
               <div className="flex items-center justify-between mb-3">
-                <span className="text-[11px] font-extrabold uppercase tracking-widest text-[#EFD4A0]">
+                <span className="text-[12.5px] font-extrabold uppercase tracking-widest text-[#EFD4A0]">
                   {isHi ? 'उपलब्ध शेष राशि' : 'Available Balance'}
                 </span>
                 <span className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-sm border border-white/20">
@@ -167,7 +167,7 @@ export default function WalletPage() {
                   : (isHi ? 'बैलेंस देखने के लिए कृपया साइन इन करें।' : 'Sign in to see your balance and recharge.')}
               </p>
 
-              <div className="mt-6 pt-4 border-t border-white/15 flex items-center justify-between text-[11px] text-[#F8E7C0]">
+              <div className="mt-6 pt-4 border-t border-white/15 flex items-center justify-between text-[12.5px] text-[#F8E7C0]">
                 <span>✓ {isHi ? 'तत्काल क्रेडिट' : 'Instant Credit'}</span>
                 <span>✓ {isHi ? 'शून्य हिडन चार्ज' : 'Zero Hidden Fees'}</span>
               </div>
@@ -178,7 +178,7 @@ export default function WalletPage() {
               <strong className="text-[#183C2B] block font-serif">
                 {isHi ? '🔒 100% सुरक्षित भुगतान गारंटी' : '🔒 100% Safe & Verified Payments'}
               </strong>
-              <p className="text-[11px] text-slate-500 leading-relaxed">
+              <p className="text-[12.5px] text-slate-500 leading-relaxed">
                 {isHi
                   ? 'यूपीआई (Google Pay, PhonePe, Paytm), क्रेडिट/डेबिट कार्ड एवं नेट बैंकिंग द्वारा सुरक्षित भुगतान। किसी भी समस्या पर तुरंत सहायता।'
                   : 'Supports all major UPI apps, RuPay, Visa, Mastercard, and Net Banking with instant automated settlement.'}
@@ -228,7 +228,7 @@ export default function WalletPage() {
                       }`}
                     >
                       {pack.popular && (
-                        <span className="absolute -top-2 left-1/2 -translate-x-1/2 bg-[#D9A441] text-[#183C2B] text-[9px] font-extrabold uppercase px-1.5 py-0.2 rounded-full tracking-wider shadow-2xs">
+                        <span className="absolute -top-2 left-1/2 -translate-x-1/2 bg-[#D9A441] text-[#183C2B] text-[11px] font-extrabold uppercase px-1.5 py-0.2 rounded-full tracking-wider shadow-2xs">
                           {isHi ? 'लोकप्रिय' : 'Popular'}
                         </span>
                       )}
@@ -373,7 +373,7 @@ export default function WalletPage() {
                       <strong className="text-[#183C2B] block text-xs sm:text-sm font-serif">
                         {tx.title}
                       </strong>
-                      <span className="text-slate-500 text-[11px] block mt-0.5">
+                      <span className="text-slate-500 text-[12.5px] block mt-0.5">
                         {tx.date} {tx.ref && `• Ref: ${tx.ref}`}
                       </span>
                     </div>

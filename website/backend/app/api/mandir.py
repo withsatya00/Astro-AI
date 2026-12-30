@@ -728,7 +728,10 @@ def _booking_dict(b: ChadawaBooking, lang: Optional[str] = None, db: Optional[Se
 
 
 def require_admin(request: Request, user: Optional[User] = Depends(get_current_user_optional), db: Session = Depends(get_db)) -> User:
-    if request.headers.get("x-admin-key") == "astro-jyotish-admin-secret":
+    import hmac
+    from website.backend.app.api.admin_auth import effective_admin_key
+    sent = request.headers.get("x-admin-key") or ""
+    if sent and hmac.compare_digest(sent.encode(), effective_admin_key().encode()):
         admin_user = db.query(User).filter(User.role == "admin").first()
         if admin_user:
             return admin_user

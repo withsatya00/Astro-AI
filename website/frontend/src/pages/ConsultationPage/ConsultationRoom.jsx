@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext.jsx';
 import WalletModal from '../../components/WalletModal/WalletModal.jsx';
@@ -12,7 +12,10 @@ import ChatThread from './ChatThread.jsx';
 import BookingModal from './BookingModal.jsx';
 import VoiceCallModal from './VoiceCallModal.jsx';
 import { createSpeechRecognizer } from './voiceAcharya.js';
-import { AstrologerList, Badge, EndDialog, InfoSheet, ProfileCard, SummaryDialog, nameOf } from './Panels.jsx';
+import { AstrologerList, EndDialog, InfoSheet, ProfileCard, SummaryDialog, nameOf } from './Panels.jsx';
+import Icon from '../../components/ui/Icon.jsx';
+import ZodiacChakra from '../../components/ui/ZodiacChakra.jsx';
+import { CrGlyph } from './ChatThread.jsx';
 import './consultation-room.css';
 
 const money = (n) => `₹${Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
@@ -34,6 +37,38 @@ function mergeServer(list, incoming) {
     seen.add(s.id);
   }
   return out.sort(byTime);
+}
+
+// The sidebar never scrolls: when its content is taller than the space it has, it steps through
+// tighter levels (smaller gaps, then a shorter bio, then no bio) until it fits.
+const FIT_LEVELS = ['', 'tight', 'tighter', 'tightest'];
+function useSidebarFit(ref, ready) {
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el || !ready) return undefined;
+    // Fits when nothing scrolls and the last block (the fee) ends above the bottom padding.
+    const fits = () => {
+      if (el.scrollHeight > el.clientHeight + 1) return false;
+      const last = el.querySelector('.cr-profile-card > :last-child');
+      if (!last) return true;
+      const pad = parseFloat(getComputedStyle(el).paddingBottom) || 0;
+      return last.getBoundingClientRect().bottom <= el.getBoundingClientRect().bottom - pad + 1;
+    };
+    const fit = () => {
+      for (const level of FIT_LEVELS) {
+        el.dataset.fit = level;
+        if (fits()) break;
+      }
+    };
+    fit();
+    // Web fonts and photos can land after the first pass and make the content taller, so measure again then.
+    const later = setTimeout(fit, 400);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit).catch(() => {});
+    const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(fit) : null;
+    if (ro) ro.observe(el);
+    window.addEventListener('resize', fit);
+    return () => { clearTimeout(later); if (ro) ro.disconnect(); window.removeEventListener('resize', fit); };
+  }, [ref, ready]);
 }
 
 function useOnline() {
@@ -84,6 +119,8 @@ export default function ConsultationRoom() {
   // Where we are in the history: the open consultation, how far back inside it, and which earlier ones remain.
   const pg = useRef({ activeId: null, curId: null, sessionMore: false, sessions: null, next: 0, exhausted: false, busy: false });
   const composer = useRef(null);
+  const asideRef = useRef(null);
+  useSidebarFit(asideRef, phase === 'ready' && !!astro);
 
   const pricePerMin = Number(astro?.price_per_minute || 20);
   const signedIn = wallet.signedIn || !!currentUser;
@@ -400,19 +437,14 @@ export default function ConsultationRoom() {
   if (phase === 'auth_required') {
     return (
       <div className="cr-shell" translate="no">
-        <div className="cr-center cr-wide" style={{ maxWidth: 520, margin: '60px auto', padding: '0 16px' }}>
-          <div className="cr-gate-card" style={{ padding: '36px 28px', textAlign: 'center', background: '#FFFFFF', borderRadius: '24px', border: '1px solid #E7E2D8', boxShadow: '0 12px 36px rgba(62,11,24,0.08)' }}>
-            <div className="cr-gate-icon" style={{ fontSize: '48px', marginBottom: '16px', lineHeight: 1 }}>🔒</div>
-            <h1 style={{ fontSize: '1.5rem', fontWeight: 'bold', color: '#1E1B4B', margin: '0 0 12px', fontFamily: 'serif' }}>
-              {c.authRequiredTitle}
-            </h1>
-            <p style={{ color: '#475569', fontSize: '0.95rem', lineHeight: 1.5, margin: '0 0 8px' }}>
-              {c.authRequiredBody(name || (lang === 'hi' ? 'ज्योतिषी' : 'the astrologer'), pricePerMin)}
-            </p>
-            <p style={{ fontSize: '0.825rem', color: '#64748B', margin: '0 0 24px', lineHeight: 1.4 }}>
-              {c.authRequiredSub}
-            </p>
-            <div className="cr-btnrow" style={{ display: 'flex', gap: '12px', justifyContent: 'center' }}>
+        <div className="cr-center cr-auth-screen">
+          <div className="cr-gate-card">
+            {astro && <img className="cr-gate-avatar" src={astro.avatar} alt="" width="84" height="84" onError={(e) => { e.currentTarget.src = '/assets/portraits/default-avatar.svg'; }} />}
+            <div className="cr-gate-icon"><Icon name="lock" className="cr-ic-lg" strokeWidth={1.8} /></div>
+            <h1>{c.authRequiredTitle}</h1>
+            <p>{c.authRequiredBody(name || (lang === 'hi' ? 'ज्योतिषी' : 'the astrologer'), pricePerMin)}</p>
+            <p className="cr-gate-sub">{c.authRequiredSub}</p>
+            <div className="cr-btnrow">
               <button type="button" className="cr-btn ghost" onClick={goBack}>
                 {c.back}
               </button>
@@ -428,37 +460,40 @@ export default function ConsultationRoom() {
 
   return (
     <div className="cr-shell" translate="no">
-      <header className="cr-topbar">
-        <h1 className="cr-sr">{name}</h1>
-        <button type="button" className="cr-iconbtn" onClick={goBack} aria-label={c.back}>←</button>
-        <button type="button" className="cr-who" onClick={() => setDialog('info')} aria-label={c.info}>
-          <img className="cr-top-avatar" src={astro.avatar} alt="" width="44" height="44" onError={(e) => { e.currentTarget.src = '/assets/portraits/default-avatar.svg'; }} />
-          <span className="cr-top-person">
-            <span className="cr-name">{name}</span>
-            <span className={`cr-status ${statusKey}`}><i aria-hidden="true" />{c[statusKey]}</span>
-          </span>
-        </button>
-        <div className="cr-actions">
-          {signedIn && !wallet.loading && (
-            <div className={`cr-timer-pill ${remainingSeconds !== null && remainingSeconds <= 60 ? 'warning-pulse' : ''}`} title={`Session duration based on wallet balance (₹${pricePerMin}/min)`}>
-              <span aria-hidden="true">⏱️</span>
-              <span className="cr-timer-time">{formatTime(remainingSeconds)}</span>
-              <span className="cr-timer-rate">₹{pricePerMin}/m</span>
-            </div>
-          )}
-          <button type="button" className="cr-pill wallet" onClick={onWallet} aria-label={`${c.wallet}: ${walletText}`}><span aria-hidden="true">👛</span><span className="cr-pill-text">{walletText}</span></button>
-          <button type="button" className="cr-pill call" onClick={onCall} aria-label={c.call}><span aria-hidden="true">☎</span><span className="cr-pill-text">{c.call}</span></button>
-          <button type="button" className="cr-pill end" onClick={() => { setEndError(''); setDialog('end'); }} disabled={ended} aria-label={c.end}><span aria-hidden="true">■</span><span className="cr-pill-text">{c.end}</span></button>
-        </div>
-      </header>
-
       <div className="cr-workspace">
-        <aside className="cr-profile" aria-label={c.info}><ProfileCard astro={astro} lang={lang} /></aside>
+        <aside className="cr-profile" aria-label={c.info} ref={asideRef}>
+          <ZodiacChakra className="cr-profile-chakra" />
+          <svg className="cr-profile-ornament" viewBox="0 0 400 900" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M-20 120 C 120 40, 260 60, 420 -10" /><path d="M-20 150 C 140 70, 270 90, 420 20" />
+          </svg>
+          <span className="cr-profile-spark" aria-hidden="true" />
+          <ProfileCard astro={astro} lang={lang} />
+        </aside>
+        <div className="cr-main">
+          <header className="cr-topbar">
+            <h1 className="cr-sr">{name}</h1>
+            <button type="button" className="cr-iconbtn" onClick={goBack} aria-label={c.back}><Icon name="chevronLeft" className="cr-ic" strokeWidth={2.2} /></button>
+            <button type="button" className="cr-who" onClick={() => setDialog('info')} aria-label={c.info}>
+              <span className={`cr-top-ring ${statusKey}`}><img className="cr-top-avatar" src={astro.avatar} alt="" width="44" height="44" onError={(e) => { e.currentTarget.src = '/assets/portraits/default-avatar.svg'; }} /></span>
+              <span className="cr-top-person">
+                <span className="cr-name">{name}</span>
+                <span className={`cr-status ${statusKey}`}><i aria-hidden="true" />{c[statusKey]}<em className="cr-status-more">{lang === 'hi' ? 'प्रोफ़ाइल देखें' : 'View profile'}</em></span>
+              </span>
+            </button>
+            <div className="cr-actions">
+              {signedIn && !wallet.loading && (
+                <div className={`cr-timer-pill ${remainingSeconds !== null && remainingSeconds <= 60 ? 'warning-pulse' : ''}`} title={`Session duration based on wallet balance (₹${pricePerMin}/min)`}>
+                  <CrGlyph name="clock" />
+                  <span className="cr-timer-time">{formatTime(remainingSeconds)}</span>
+                  <span className="cr-timer-rate">₹{pricePerMin}/m</span>
+                </div>
+              )}
+              <button type="button" className="cr-pill wallet" onClick={onWallet} aria-label={`${c.wallet}: ${walletText}`}><Icon name="wallet" className="cr-ic" strokeWidth={2} /><span className="cr-pill-text">{walletText}</span><span className="cr-pill-plus" aria-hidden="true"><Icon name="plus" className="cr-ic-xs" strokeWidth={2.6} /></span></button>
+              <button type="button" className="cr-pill call" onClick={onCall} aria-label={c.call}><Icon name="phone" className="cr-ic" strokeWidth={2} /><span className="cr-pill-text">{c.call}</span></button>
+              <button type="button" className="cr-pill end" onClick={() => { setEndError(''); setDialog('end'); }} disabled={ended} aria-label={c.end}><CrGlyph name="power" /><span className="cr-pill-text">{c.end}</span></button>
+            </div>
+          </header>
         <main className="cr-chat" style={{ position: 'relative' }}>
-          <details className="cr-notice">
-            <summary><Badge astro={astro} lang={lang} /><span>{c.aiShort}</span></summary>
-            <p>{c.aiNotice}</p>
-          </details>
           {!online && <div className="cr-offline" role="status">{c.offlineBanner}</div>}
           <ChatThread
             lang={lang} astro={astro} name={name} messages={messages} hasMore={hasMore} loadingOlder={loadingOlder}
@@ -469,7 +504,7 @@ export default function ConsultationRoom() {
           {!signedIn && (
             <div className="cr-gate-overlay">
               <div className="cr-gate-card">
-                <div className="cr-gate-icon">🔒</div>
+                <div className="cr-gate-icon"><Icon name="lock" className="cr-ic-lg" strokeWidth={1.8} /></div>
                 <h2>{c.authRequiredTitle}</h2>
                 <p>{c.authRequiredBody(name, pricePerMin)}</p>
                 <div className="cr-btnrow">
@@ -484,9 +519,10 @@ export default function ConsultationRoom() {
           {signedIn && !hasMinimumBalance && (
             <div className="cr-gate-overlay">
               <div className="cr-gate-card">
-                <div className="cr-gate-icon">👛</div>
+                <div className="cr-gate-icon"><Icon name="wallet" className="cr-ic-lg" strokeWidth={1.8} /></div>
                 <h2>{c.insufficientTitle}</h2>
                 <p>{c.insufficientBody(pricePerMin, money(balance))}</p>
+                <dl className="cr-gate-facts"><div><dt>{lang === 'hi' ? 'वॉलेट' : 'Wallet'}</dt><dd>{money(balance)}</dd></div><div><dt>{lang === 'hi' ? 'दर' : 'Rate'}</dt><dd>₹{pricePerMin}/{lang === 'hi' ? 'मिनट' : 'min'}</dd></div></dl>
                 <div className="cr-btnrow">
                   <button type="button" className="cr-btn ghost" onClick={goBack}>{c.back}</button>
                   <button type="button" className="cr-btn primary" onClick={() => setWalletOpen(true)}>{c.rechargeWalletNow}</button>
@@ -499,12 +535,13 @@ export default function ConsultationRoom() {
           {signedIn && hasMinimumBalance && balanceExhausted && (
             <div className="cr-gate-overlay">
               <div className="cr-gate-card alert">
-                <div className="cr-gate-icon">⌛</div>
+                <div className="cr-gate-icon"><CrGlyph name="hourglass" className="cr-ic-lg" /></div>
                 <h2>{c.exhaustedTitle}</h2>
                 <p>{c.exhaustedBody}</p>
+                <dl className="cr-gate-facts"><div><dt>{lang === 'hi' ? 'वॉलेट' : 'Wallet'}</dt><dd>{money(balance)}</dd></div><div><dt>{lang === 'hi' ? 'दर' : 'Rate'}</dt><dd>₹{pricePerMin}/{lang === 'hi' ? 'मिनट' : 'min'}</dd></div></dl>
                 <p className="cr-gate-sub">{c.exhaustedSub}</p>
                 <div className="cr-btnrow">
-                  <button type="button" className="cr-btn ghost" onClick={finish}>{c.endConsultationBtn}</button>
+                  <button type="button" className="cr-btn ghost" onClick={finish}><CrGlyph name="power" />{c.endConsultationBtn}</button>
                   <button type="button" className="cr-btn primary" onClick={() => setWalletOpen(true)}>{c.rechargeToContinue}</button>
                 </div>
               </div>
@@ -526,7 +563,7 @@ export default function ConsultationRoom() {
                     title={isDictating ? (lang === 'hi' ? 'बोलना बंद करें' : 'Stop voice typing') : (lang === 'hi' ? 'बोलकर प्रश्न पूछें' : 'Speak your question')}
                     aria-label={isDictating ? 'Listening...' : 'Voice typing'}
                   >
-                    🎙️
+                    <CrGlyph name="mic" />
                   </button>
                   <textarea
                     ref={composer} rows={1} value={draft} maxLength={1000} aria-label={c.composerLabel}
@@ -535,12 +572,13 @@ export default function ConsultationRoom() {
                     onChange={(e) => { setDraft(e.target.value); e.target.style.height = 'auto'; e.target.style.height = `${Math.min(e.target.scrollHeight, 120)}px`; }}
                     onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); send(); } }}
                   />
-                  <button type="submit" className="cr-send" disabled={sendDisabled} aria-label={astro && astro.is_ai && typing ? c.sendWaiting : c.send}>➤</button>
+                  <button type="submit" className="cr-send" disabled={sendDisabled} aria-label={astro && astro.is_ai && typing ? c.sendWaiting : c.send}><CrGlyph name="send" /></button>
                 </form>
               </>
             )}
           </footer>
         </main>
+        </div>
       </div>
 
       {dialog === 'info' && <InfoSheet astro={astro} lang={lang} onClose={() => setDialog(null)} />}

@@ -101,6 +101,17 @@ export function useRequest(path, deps) {
   return { ...state, retry: () => setTick((t) => t + 1) };
 }
 
+// Reasons a devotee can give for a sankalp: [Hindi, English].
+export const PURPOSES = [
+  ['स्वास्थ्य, सुख-शांति एवं कार्यसिद्धि', 'Health, peace and success in endeavours'],
+  ['स्वास्थ्य, दीर्घायु एवं आरोग्य लाभ', 'Health & long life'],
+  ['व्यापार वृद्धि एवं धन आगमन', 'Business growth & prosperity'],
+  ['शीघ्र विवाह एवं दांपत्य सुख', 'Marriage & family harmony'],
+  ['शनि साढ़ेसाती व ग्रह दोष शांति', 'Shani / graha shanti'],
+  ['संतान सुख एवं विद्या प्राप्ति', 'Children & education'],
+  ['सर्वमनोकामना सिद्धि', 'All wishes fulfilled'],
+];
+
 export const CATEGORY_LABEL = {
   chadawa: 'Chadhava', abhishek: 'Abhishek', sankalp_pooja: 'Sankalp Puja', puja_tier: 'Puja package', item: 'Offering',
 };

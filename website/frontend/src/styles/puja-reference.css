@@ -15,9 +15,6 @@ body:has(#view-mandir.active) {
 }
 
 /* Ensure navbar and promo ticker remain visible */
-#site-navbar-mount {
-  display: block !important;
-}
 
 /* ==========================================================================
    1. Hero Section ("Book a Puja")
@@ -52,7 +49,7 @@ body:has(#view-mandir.active) {
   display: inline-flex !important;
   align-items: center !important;
   gap: 8px !important;
-  font-size: 11px !important;
+  font-size: 12.5px !important;
   font-weight: 800 !important;
   letter-spacing: 0.15em !important;
   color: #F8D882 !important;
@@ -147,7 +144,7 @@ body:has(#view-mandir.active) {
 
 .pj-trust-info strong {
   display: block !important;
-  font-size: 12px !important;
+  font-size: 13.5px !important;
   font-weight: 700 !important;
   color: #FFFDF8 !important;
   line-height: 1.25 !important;
@@ -155,7 +152,7 @@ body:has(#view-mandir.active) {
 
 .pj-trust-info small {
   display: block !important;
-  font-size: 10.5px !important;
+  font-size: 12px !important;
   color: #E8D6BD !important;
   margin-top: 2px !important;
   line-height: 1.2 !important;
@@ -197,7 +194,7 @@ body:has(#view-mandir.active) {
   background: #FAF5EB !important;
   border: 1px solid #D8C4A9 !important;
   color: #4A0E17 !important;
-  font-size: 12.5px !important;
+  font-size: 13.5px !important;
   font-weight: 700 !important;
   padding: 8px 18px !important;
   border-radius: 20px !important;
@@ -233,7 +230,7 @@ body:has(#view-mandir.active) {
 
 .pj-cal-eyebrow {
   display: block !important;
-  font-size: 11px !important;
+  font-size: 12.5px !important;
   font-weight: 800 !important;
   letter-spacing: 0.12em !important;
   color: #8C2434 !important;
@@ -315,7 +312,7 @@ body:has(#view-mandir.active) {
 }
 
 .pj-filter-label {
-  font-size: 12px !important;
+  font-size: 13.5px !important;
   font-weight: 700 !important;
   color: #3A2B2D !important;
   margin-left: 6px !important;
@@ -326,7 +323,7 @@ body:has(#view-mandir.active) {
   border: 1px solid #D8C4A9 !important;
   border-radius: 8px !important;
   background: #FFFDF9 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 5 5-5z' fill='%23666'/%3E%3C/svg%3E") no-repeat calc(100% - 10px) center !important;
-  font-size: 12px !important;
+  font-size: 13.5px !important;
   font-weight: 600 !important;
   color: #2D2526 !important;
   outline: none !important;
@@ -436,7 +433,7 @@ body:has(#view-mandir.active) {
   background: #FEF3C7 !important;
   border: 1px solid #F59E0B !important;
   color: #78350F !important;
-  font-size: 10px !important;
+  font-size: 12px !important;
   font-weight: 800 !important;
   padding: 4px 10px !important;
   border-radius: 12px !important;
@@ -496,7 +493,7 @@ body:has(#view-mandir.active) {
   display: flex !important;
   align-items: flex-start !important;
   gap: 8px !important;
-  font-size: 12px !important;
+  font-size: 13.5px !important;
   color: #4A3E40 !important;
   line-height: 1.4 !important;
 }
@@ -518,7 +515,7 @@ body:has(#view-mandir.active) {
 }
 
 .pj-card-price {
-  font-size: 12px !important;
+  font-size: 13.5px !important;
   color: #6C595C !important;
 }
 
@@ -535,7 +532,7 @@ body:has(#view-mandir.active) {
   color: #FFFDF9 !important;
   padding: 8px 18px !important;
   border-radius: 8px !important;
-  font-size: 12px !important;
+  font-size: 13.5px !important;
   font-weight: 700 !important;
   border: none !important;
   cursor: pointer !important;
@@ -666,12 +663,12 @@ body:has(#view-mandir.active) {
     padding: 8px 8px 10px !important;
   }
   .pj-card-title {
-    font-size: 12px !important;
+    font-size: 13.5px !important;
     line-height: 1.2 !important;
     margin-bottom: 3px !important;
   }
   .pj-card-sub {
-    font-size: 10px !important;
+    font-size: 12px !important;
     line-height: 1.3 !important;
     margin-bottom: 4px !important;
     display: -webkit-box !important;
@@ -683,7 +680,7 @@ body:has(#view-mandir.active) {
     display: none !important;
   }
   .pj-card-meta {
-    font-size: 9.5px !important;
+    font-size: 11.5px !important;
     margin-bottom: 4px !important;
   }
   .pj-card-rows {
@@ -691,7 +688,7 @@ body:has(#view-mandir.active) {
     margin-bottom: 6px !important;
   }
   .pj-card-row {
-    font-size: 10px !important;
+    font-size: 12px !important;
     line-height: 1.25 !important;
     gap: 4px !important;
   }
@@ -699,7 +696,7 @@ body:has(#view-mandir.active) {
     display: none !important;
   }
   .pj-card-row-icon {
-    font-size: 10px !important;
+    font-size: 12px !important;
   }
   .pj-card-foot {
     flex-direction: column !important;
@@ -709,7 +706,7 @@ body:has(#view-mandir.active) {
     margin-top: auto !important;
   }
   .pj-card-price {
-    font-size: 10px !important;
+    font-size: 12px !important;
     text-align: center !important;
   }
   .pj-card-price strong {
@@ -719,7 +716,7 @@ body:has(#view-mandir.active) {
     width: 100% !important;
     justify-content: center !important;
     padding: 5px 8px !important;
-    font-size: 10.5px !important;
+    font-size: 12px !important;
     min-height: 28px !important;
     border-radius: 9999px !important;
   }
@@ -728,11 +725,11 @@ body:has(#view-mandir.active) {
     padding-top: 4px !important;
   }
   .pj-card-price {
-    font-size: 12px !important;
+    font-size: 13.5px !important;
   }
   .pj-btn-book {
     padding: 5px 10px !important;
-    font-size: 10.5px !important;
+    font-size: 12px !important;
     border-radius: 999px !important;
     min-height: 28px !important;
   }
@@ -758,25 +755,25 @@ body:has(#view-mandir.active) {
     padding: 8px 6px 10px !important;
   }
   .pj-card-title {
-    font-size: 12px !important;
+    font-size: 13.5px !important;
     line-height: 1.2 !important;
     margin-bottom: 2px !important;
   }
   .pj-card-sub {
-    font-size: 9.5px !important;
+    font-size: 11.5px !important;
     line-height: 1.25 !important;
     margin-bottom: 4px !important;
   }
   .pj-card-meta {
-    font-size: 9.5px !important;
+    font-size: 11.5px !important;
     margin-bottom: 4px !important;
   }
   .pj-card-price {
-    font-size: 11.5px !important;
+    font-size: 12.5px !important;
   }
   .pj-btn-book {
     padding: 4px 8px !important;
-    font-size: 10px !important;
+    font-size: 12px !important;
     min-height: 26px !important;
   }
 }
@@ -796,7 +793,7 @@ body:has(#view-mandir.active) {
   .pj-btn-book {
     min-height: 36px !important;
     padding: 6px 12px !important;
-    font-size: 11.5px !important;
+    font-size: 12.5px !important;
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
@@ -804,7 +801,7 @@ body:has(#view-mandir.active) {
   .shop-hero__actions .shop-btn {
     min-height: 38px !important;
     padding: 8px 14px !important;
-    font-size: 12px !important;
+    font-size: 13.5px !important;
   }
   .ch-event-foot {
     flex-direction: column !important;
@@ -835,7 +832,7 @@ body:has(#view-mandir.active) {
     margin-bottom: 2px !important;
   }
   .pj-card-desc {
-    font-size: 11.5px !important;
+    font-size: 12.5px !important;
     line-height: 1.3 !important;
     -webkit-line-clamp: 2 !important;
     margin-bottom: 4px !important;
@@ -845,7 +842,7 @@ body:has(#view-mandir.active) {
     margin-bottom: 6px !important;
   }
   .pj-meta-pill {
-    font-size: 11.5px !important;
+    font-size: 12.5px !important;
     padding: 2px 6px !important;
   }
   .pj-card-footer {

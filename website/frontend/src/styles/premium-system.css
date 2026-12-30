@@ -27,7 +27,8 @@
 body { line-height: 1.65; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
 
 /* Section and card headings: sentence case in the sans face. All-caps serif stays on page titles and the logo only. */
-html body :is(h2, h3, h4, h5, h6):not(.hero-section *):not(.service-banner *):not(.shop-modal__head *):not(.modal-header *) {
+/* .ui-v2 marks redesigned (Tailwind) sections; their headings are styled in markup. */
+html body :is(h2, h3, h4, h5, h6):not(.hero-section *):not(.service-banner *):not(.shop-modal__head *):not(.modal-header *):not(.ui-v2 *) {
   font-family: var(--font-sans);
   font-variant: normal;
   text-transform: none;
@@ -35,21 +36,19 @@ html body :is(h2, h3, h4, h5, h6):not(.hero-section *):not(.service-banner *):no
   font-weight: 700;
   line-height: 1.25;
 }
-html body h2:not(.hero-section *):not(.service-banner *):not(.shop-modal__head *):not(.modal-header *) { font-size: var(--font-h2); }
-html body h3:not(.hero-section *):not(.service-banner *):not(.shop-modal__head *):not(.modal-header *) { font-size: var(--font-h3); }
-html body :is(h2, h3, h4) :where(em) { font-style: normal; }
+html body h2:not(.hero-section *):not(.service-banner *):not(.shop-modal__head *):not(.modal-header *):not(.ui-v2 *) { font-size: var(--font-h2); }
+html body h3:not(.hero-section *):not(.service-banner *):not(.shop-modal__head *):not(.modal-header *):not(.ui-v2 *) { font-size: var(--font-h3); }
+html body :is(h2, h3, h4):not(.ui-v2 *) :where(em) { font-style: normal; }
 
 /* Section intro paragraphs: comfortable measure */
 .section-header-split p, .journey-head p, .home-page-container [class*="section-subtitle"] { max-width: 62ch; color: var(--ps-muted); }
 
 /* Nothing meant to be read is smaller than 12px */
 .home-page-container :is(p, small, span, li, a, label):not(svg *) { min-height: 0; }
-.home-page-container small, .home-page-container .text-\[10px\], .home-page-container .text-\[11px\] { font-size: max(.75rem, 12px); }
+.home-page-container small, .home-page-container .text-\[10px\], .home-page-container .text-\[11px\] { font-size: max(13.5px, 13.5px); }
 
 /* ---------- Rhythm: consistent vertical spacing between home sections (Hero excluded) ---------- */
-.home-page-container :is(#mount-categories, #mount-featured-astrologers, #mount-feature-shortcuts, #mount-why-choose, #mount-transparency, #mount-testimonials, #mount-faq) > section,
-.home-page-container > .journey-section,
-.home-page-container > .panchang-horoscope-section {
+.home-page-container :is(#mount-categories, #mount-featured-astrologers, #mount-feature-shortcuts, #mount-why-choose, #mount-transparency, #mount-testimonials, #mount-faq) > section, .home-page-container > .journey-section, .home-page-container > .panchang-horoscope-section {
   padding-top: var(--ps-section-y);
   padding-bottom: var(--ps-section-y);
 }
@@ -90,13 +89,7 @@ button:disabled, .shop-btn:disabled { cursor: not-allowed; }
 }
 
 /* ---------- Top bars: slim offer strip (dismissible), planetary strip only on the home page ---------- */
-.top-promo-bar[hidden] { display: none !important; }
-.promo-dismiss { width: 24px; height: 24px; border: 0; border-radius: 50%; background: #ffffff26; color: #fff; font-size: 16px; line-height: 1; cursor: pointer; flex: 0 0 auto; }
-.promo-dismiss:hover { background: #ffffff45; }
-body:not(:has(#view-home.active)) .ephemeris-ticker-bar { display: none; }
-.ephemeris-marquee:hover { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) {
-  .ephemeris-marquee { animation: none !important; }
   *, *::before, *::after { scroll-behavior: auto !important; }
   .journey-card, .shop-card, .calculator-card, .ch-event, .ch-review { transition: none; transform: none !important; }
 }
@@ -112,23 +105,12 @@ body:not(:has(#view-home.active)) .ephemeris-ticker-bar { display: none; }
 @media (prefers-reduced-motion: reduce) { .ps-skeleton, .astro-skeleton { animation: none; } }
 
 /* ---------- Footer: calmer, with a trust row ---------- */
-.site-global-footer { padding-top: clamp(40px, 5vw, 72px); }
-.footer-trust-row {
-  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px;
-  margin: 0 0 36px; padding: 18px 0; border-block: 1px solid #ffffff1f;
-}
-.footer-trust-row > div { display: flex; align-items: center; gap: 12px; font-size: .85rem; color: #d9d3e8; }
-.footer-trust-row b { display: block; color: #fff; font-size: .9rem; }
-.footer-trust-row span[aria-hidden] { display: grid; place-items: center; flex: 0 0 38px; height: 38px; border-radius: 50%; background: #ffffff14; font-size: 1.05rem; }
-.site-global-footer .footer-links a, .site-global-footer .footer-info-link { font-size: .875rem; }
-@media (max-width: 720px) { .footer-trust-row { grid-template-columns: 1fr; } }
 
 /* FAQ questions and other disclosure rows read as sentences, not capitals */
 .faq-section :is(summary, button, h3, h4):not(.faq-tab-btn), .faq-section [class*="faq-q"], details > summary { font-family: var(--font-sans); text-transform: none; font-variant: normal; letter-spacing: -.01em; }
 .faq-section [class*="faq-q"] { font-size: 1rem; font-weight: 600; color: var(--ps-ink); }
 
 /* Footer trust row text */
-.footer-trust-row p { margin: 0; color: #cfc8e2; font-size: .85rem; line-height: 1.5; }
 
 /* Install / update prompts: a compact card in the corner on wide screens, never across the content */
 @media (min-width: 900px) {

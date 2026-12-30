@@ -15,7 +15,7 @@
 .gs-state { text-align: center; padding: 60px 0; color: var(--gs-muted); }
 
 .gs-hero { display: grid; grid-template-columns: 1.1fr .9fr; gap: 24px; align-items: center; background: linear-gradient(135deg, #fff6dd, #f3e7c6); border: 1px solid var(--gs-line); border-radius: 28px; padding: clamp(20px, 4vw, 40px); overflow: hidden; }
-.gs-eyebrow { display: inline-block; font-size: .8rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--gs-green); background: var(--gs-green-soft); padding: 4px 12px; border-radius: 999px; margin-bottom: 10px; }
+.gs-eyebrow { display: inline-block; font-size: 13.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--gs-green); background: var(--gs-green-soft); padding: 4px 12px; border-radius: 999px; margin-bottom: 10px; }
 .gs-hero-art { border-radius: 20px; overflow: hidden; background: #f6ecd2; display: flex; align-items: center; justify-content: center; min-height: 190px; }
 .gs-hero-art img, .gs-cow-art { width: 100%; height: 100%; max-height: 300px; object-fit: cover; display: block; }
 
